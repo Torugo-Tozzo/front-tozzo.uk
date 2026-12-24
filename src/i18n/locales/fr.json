@@ -844,8 +844,8 @@
       "currentPlan": "Plan actuel",
       "tiers": {
         "FREE": "Gratuit",
-        "PAGO": "Payant",
-        "PAGO_LEGADO": "Payant (ancien prix)",
+        "PAGO": "Pro",
+        "PAGO_LEGADO": "Pro (ancien prix)",
         "ENTERPRISE": "Enterprise"
       },
       "printsToday": "Impressions aujourd'hui",

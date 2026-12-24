@@ -23,7 +23,7 @@ describe("PricingCards", () => {
     renderCards()
 
     expect(screen.getByText("Free")).toBeInTheDocument()
-    expect(screen.getByRole("heading", { name: "Pago" })).toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: "Pro" })).toBeInTheDocument()
     expect(screen.getByText("Enterprise")).toBeInTheDocument()
     expect(screen.getByText(/R\$\s?0/)).toBeInTheDocument()
     expect(screen.getByText(/14[,.]90/)).toBeInTheDocument()
@@ -46,7 +46,7 @@ describe("PricingCards", () => {
     expect(screen.getByText(/15 devices included/i)).toBeInTheDocument()
   })
 
-  test("changes the Pago price and callback interval with the shared toggle", async () => {
+  test("changes the Pro price and callback interval with the shared toggle", async () => {
     const user = userEvent.setup()
     const callbacks = renderCards()
 

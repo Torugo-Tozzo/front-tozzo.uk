@@ -844,8 +844,8 @@
       "currentPlan": "वर्तमान योजना",
       "tiers": {
         "FREE": "Free",
-        "PAGO": "Pago",
-        "PAGO_LEGADO": "Pago (पुरानी कीमत)",
+        "PAGO": "Pro",
+        "PAGO_LEGADO": "Pro (पुरानी कीमत)",
         "ENTERPRISE": "Enterprise"
       },
       "printsToday": "आज के प्रिंट",

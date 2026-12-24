@@ -29,8 +29,8 @@ function PlanCard(props: {
   current: boolean
   /**
    * Each tier has its own frame, so no two look like a pair: dashed for Free,
-   * inverted header (like the tables and the active menu item) for Pago and a
-   * double line for Enterprise.
+   * a double line for Pro and an inverted header (like the tables and the
+   * active menu item) for Enterprise.
    */
   frame: "dashed" | "inverted" | "double"
   action?: JSX.Element
@@ -129,7 +129,7 @@ export function PricingCards(props: PricingCardsProps) {
           )}
         />
         <PlanCard
-          frame="inverted"
+          frame="double"
           name={tSettings("plan.tiers.PAGO")}
           description={t("plans.paidDescription")}
           price={price(isAnnual() ? PLAN_PRICES.paidAnnualCents : PLAN_PRICES.paidMonthlyCents)}
@@ -149,7 +149,7 @@ export function PricingCards(props: PricingCardsProps) {
           )}
         />
         <PlanCard
-          frame="double"
+          frame="inverted"
           name={t("plans.enterpriseTitle")}
           description={t("plans.enterpriseDescription")}
           price={price(PLAN_PRICES.enterpriseMonthlyCents)}

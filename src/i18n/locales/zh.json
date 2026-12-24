@@ -844,8 +844,8 @@
       "currentPlan": "当前方案",
       "tiers": {
         "FREE": "免费",
-        "PAGO": "付费",
-        "PAGO_LEGADO": "付费（旧价格）",
+        "PAGO": "Pro",
+        "PAGO_LEGADO": "Pro（旧价格）",
         "ENTERPRISE": "企业版"
       },
       "printsToday": "今日打印",

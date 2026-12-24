@@ -844,8 +844,8 @@
       "currentPlan": "Plano atual",
       "tiers": {
         "FREE": "Free",
-        "PAGO": "Pago",
-        "PAGO_LEGADO": "Pago (preço legado)",
+        "PAGO": "Pro",
+        "PAGO_LEGADO": "Pro (preço legado)",
         "ENTERPRISE": "Enterprise"
       },
       "printsToday": "Impressões hoje",
