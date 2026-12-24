@@ -96,67 +96,111 @@
     "maximumTotal": "Valor máximo",
     "confirmQuestion": "Tem certeza?",
     "landing": {
-      "heroImageAlt": "Interior de restaurante",
-      "heroTitle": "Gestão inteligente para",
-      "heroHighlight": "Restaurantes e bares",
-      "heroDescription": "Simplifique seus pedidos, controle seu estoque e aumente suas vendas com nossa plataforma completa de gestão.",
+      "heroTitle": "Pedidos, serviços e equipe no mesmo sistema",
+      "heroDescription": "O Tozzo.uk organiza o dia de restaurantes, lojas e prestadores de serviços: da comanda ao orçamento, da escala ao relatório.",
       "startUsing": "Comece a usar",
       "viewPlans": "Ver planos",
-      "features": {
-        "kitchen": {
-          "title": "Gestão de cozinha",
-          "description": "Envie pedidos diretamente para a cozinha sem erros e atrasos. Otimize o fluxo de trabalho da sua equipe e garanta que cada pedido saia perfeito e no tempo certo.",
-          "imageAlt": "Gestão de cozinha"
+      "heroImageAlt": "Tela de pedidos do Tozzo.uk com o menu de módulos",
+      "nav": {
+        "label": "Seções da página",
+        "service": "Atendimento",
+        "jobs": "Serviços",
+        "team": "Equipe",
+        "management": "Gestão",
+        "pricing": "Planos",
+        "faq": "Dúvidas",
+        "signup": "Criar conta",
+        "dashboard": "Abrir painel",
+        "close": "Fechar menu"
+      },
+      "shotAlt": "Tela de {{module}} do Tozzo.uk",
+      "profiles": {
+        "title": "Ative só o que o seu negócio usa",
+        "description": "No primeiro acesso você escolhe um ou mais perfis, e o menu mostra os módulos deles. Dá para mudar depois em Configurações.",
+        "FOOD": "Para restaurantes, bares e lanchonetes, com salão, cozinha e entrega.",
+        "STORE": "Para quem vende no balcão e precisa de catálogo, vendas e relatórios.",
+        "SERVICES": "Para oficinas, assistências e outros prestadores que trabalham com orçamento.",
+        "always": "Em todos os perfis"
+      },
+      "areas": {
+        "service": {
+          "title": "Do pedido à entrega",
+          "description": "Salão, cozinha e entregador trabalham na mesma comanda, atualizada em tempo real."
         },
-        "bar": {
-          "title": "Controle de bar",
-          "description": "Gerencie bebidas e drinks com precisão e evite desperdícios. Tenha controle total sobre o estoque do seu bar e aumente sua lucratividade.",
-          "imageAlt": "Controle de bar"
+        "jobs": {
+          "title": "Do orçamento ao serviço pronto",
+          "description": "Mão de obra e peças ficam no mesmo documento, da primeira conversa até a conclusão."
         },
-        "menu": {
-          "title": "Cardápio digital",
-          "description": "Atualize seu cardápio em tempo real e facilite a escolha do cliente. Adicione fotos, descrições detalhadas e altere preços instantaneamente.",
-          "imageAlt": "Cardápio digital"
+        "team": {
+          "title": "Cada pessoa na sua tela",
+          "description": "Cadastre até 100 funcionários e 10 gerentes. O cargo define o que cada um pode abrir."
         },
-        "orders": {
-          "title": "Pedidos conectados",
-          "description": "O pedido anotado pelo garçom aparece instantaneamente no sistema e na cozinha. Tenha mais agilidade e comunicação integrada no seu restaurante.",
-          "imageAlt": "Pedidos conectados"
-        },
-        "dashboard": {
-          "title": "Dashboards intuitivos",
-          "description": "Visualize suas vendas e números através de gráficos detalhados. Tome decisões baseadas em dados reais e acompanhe o crescimento do seu negócio.",
-          "imageAlt": "Dashboard de gestão de restaurante"
-        },
-        "history": {
-          "title": "Histórico completo",
-          "description": "Consulte o histórico de todas as vendas realizadas para melhor controle. Acesse dados antigos e entenda o comportamento dos seus clientes ao longo do tempo.",
-          "imageAlt": "Histórico de vendas"
-        },
-        "innovation": {
-          "title": "Gestão inovadora",
-          "description": "Inove o gerenciamento do seu negócio com tecnologia e inteligência. Esteja à frente da concorrência com ferramentas modernas e eficientes.",
-          "imageAlt": "Gestão inovadora de restaurante"
-        },
-        "apps": {
-          "title": "Apps integrados",
-          "description": "Use versões exclusivas para garçons e clientes realizarem pedidos. Facilite a vida do seu cliente e da sua equipe com aplicativos dedicados.",
-          "imageAlt": "Apps integrados para restaurantes"
+        "management": {
+          "title": "Os números do dia, sem planilha",
+          "description": "Vendas e relatórios saem dos pedidos e serviços que a equipe já registra."
         }
+      },
+      "modules": {
+        "ORDERS": "Abra a comanda por mesa ou cliente e acompanhe o total até fechar.",
+        "KITCHEN": "Os itens caem na fila da cozinha e passam de Em preparo para Pronto.",
+        "DELIVERIES": "Escolha o entregador, veja o endereço e marque a saída e a conclusão.",
+        "SERVICES": "Cadastre o que você faz, com descrição e preço de referência.",
+        "ESTIMATES": "Some serviços e produtos em um orçamento e registre a aprovação do cliente.",
+        "SERVICE_ORDERS": "Acompanhe prazo, responsável e etapa. Itens adicionais pedem um novo aceite.",
+        "EMPLOYEES": "Cozinheiros abrem só a cozinha; entregadores, só as entregas.",
+        "SCHEDULE": "Monte os turnos da semana e marque horários especiais no calendário.",
+        "DEVICES": "Veja quais aparelhos usam a conta e remova os que saíram de uso.",
+        "SALES": "Veja o que foi vendido, por quem e como foi pago, com o total do período.",
+        "PRODUCTS": "Organize o catálogo por tipo, com preço e foto.",
+        "REPORTS": "Veja os produtos mais vendidos e os horários de pico. Exporte em Excel ou PDF."
+      },
+      "app": {
+        "title": "No balcão, o app Android",
+        "description": "A equipe atende pelo celular, e tudo aparece no painel web.",
+        "offline": "Sem internet, o app continua registrando e sincroniza quando a conexão volta.",
+        "bluetooth": "Imprime o recibo em impressora térmica Bluetooth.",
+        "webPrint": "No painel web, a impressão sai em bobinas de 44 a 110 mm ou em A4.",
+        "sampleShop": "CASA AURORA",
+        "sampleTable": "Mesa 3"
+      },
+      "faq": {
+        "title": "Dúvidas frequentes",
+        "items": {
+          "free": {
+            "question": "Preciso pagar para começar?",
+            "answer": "Não. O plano Free não tem cobrança e inclui 60 produtos, 3 dispositivos, 30 impressões por dia e 5 relatórios por mês."
+          },
+          "modules": {
+            "question": "Posso usar mais de um perfil de negócio?",
+            "answer": "Sim. Uma oficina com lanchonete, por exemplo, ativa os perfis Alimentação e Prestador de serviços na mesma conta."
+          },
+          "offline": {
+            "question": "Funciona sem internet?",
+            "answer": "O app Android funciona sem internet e sincroniza depois. O painel web precisa de conexão."
+          },
+          "printer": {
+            "question": "Qual impressora eu posso usar?",
+            "answer": "No app, uma impressora térmica Bluetooth. No painel web, qualquer impressora instalada no computador, em bobina ou A4."
+          },
+          "access": {
+            "question": "Meus funcionários veem o faturamento?",
+            "answer": "Não nos relatórios: eles abrem só para o dono e os gerentes. Cozinheiros e entregadores veem apenas a própria fila."
+          }
+        }
+      },
+      "cta": {
+        "title": "Registre o primeiro pedido hoje",
+        "description": "Crie a conta, escolha o perfil do negócio e comece pelo plano Free."
       }
     },
     "plans": {
-      "title": "Planos flexíveis",
-      "description": "Escolha o plano ideal para o seu negócio crescer.",
+      "title": "Todos os módulos em todos os planos",
+      "description": "O que muda de um plano para o outro são os limites de uso.",
       "monthly": "Mensal",
-      "monthlyDescription": "Flexibilidade total para seu negócio",
       "monthlyUnit": "/mês",
       "features": {
-        "fullAccess": "Acesso completo ao sistema",
         "prioritySupport": "Suporte prioritário",
         "cancelAnytime": "Cancele quando quiser",
-        "sameAsMonthly": "Tudo do plano mensal",
-        "discount": "Desconto de aproximadamente 27%",
         "annualBilling": "Cobrança anual",
         "freeProducts": "Até 60 produtos cadastrados",
         "freeDevices": "Até 3 dispositivos",
@@ -167,9 +211,7 @@
         "enterpriseDevices": "15 dispositivos inclusos"
       },
       "subscribeMonthly": "Assinar mensal",
-      "popular": "Mais popular",
       "annual": "Anual",
-      "annualDescription": "Economize com pagamento anual",
       "annualUnit": "/ano",
       "equivalentMonthly": "Equivalente a {{price}}/mês",
       "subscribeAnnual": "Assinar anual",
@@ -180,7 +222,26 @@
       "enterpriseDescription": "Para estabelecimentos com alto volume de dispositivos.",
       "enterpriseExtraDevice": "+ R$8,00 por dispositivo extra acima de 15",
       "subscribeEnterprise": "Assinar Enterprise",
-      "continueFree": "Continuar no Free"
+      "continueFree": "Continuar no Free",
+      "freeDescription": "Para começar e testar no dia a dia do negócio.",
+      "paidDescription": "Para operar sem limite de produtos, impressões e relatórios.",
+      "compare": {
+        "title": "Compare os limites",
+        "limit": "Limite",
+        "products": "Produtos cadastrados",
+        "devices": "Dispositivos",
+        "prints": "Impressões por dia",
+        "reports": "Relatórios por mês",
+        "access": "Quem abre relatórios",
+        "billing": "Cobrança",
+        "unlimited": "Sem limite",
+        "extraDevice": "15, mais {{price}} por extra",
+        "ownerOnly": "Só o dono",
+        "ownerManagers": "Dono e gerentes",
+        "noCharge": "Sem cobrança",
+        "monthlyOrAnnual": "Mensal ou anual",
+        "monthlyOnly": "Mensal"
+      }
     },
     "notFound": {
       "code": "404",

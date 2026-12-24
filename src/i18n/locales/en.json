@@ -96,67 +96,111 @@
     "maximumTotal": "Maximum total",
     "confirmQuestion": "Are you sure?",
     "landing": {
-      "heroImageAlt": "Restaurant interior",
-      "heroTitle": "Smart management for",
-      "heroHighlight": "Restaurants and bars",
-      "heroDescription": "Simplify your orders, control your inventory, and increase your sales with our complete management platform.",
+      "heroTitle": "Orders, services and staff in one system",
+      "heroDescription": "Tozzo.uk runs the day for restaurants, shops and service providers: from the order to the estimate, from the schedule to the report.",
       "startUsing": "Get started",
       "viewPlans": "View plans",
-      "features": {
-        "kitchen": {
-          "title": "Kitchen management",
-          "description": "Send orders directly to the kitchen without errors or delays. Optimize your team's workflow and make sure every order is prepared perfectly and on time.",
-          "imageAlt": "Kitchen management"
+      "heroImageAlt": "Tozzo.uk orders screen with the module menu",
+      "nav": {
+        "label": "Page sections",
+        "service": "Orders",
+        "jobs": "Services",
+        "team": "Team",
+        "management": "Management",
+        "pricing": "Plans",
+        "faq": "Questions",
+        "signup": "Create account",
+        "dashboard": "Open dashboard",
+        "close": "Close menu"
+      },
+      "shotAlt": "Tozzo.uk {{module}} screen",
+      "profiles": {
+        "title": "Turn on only what your business uses",
+        "description": "On first access you choose one or more profiles, and the menu shows their modules. You can change this later in Settings.",
+        "FOOD": "For restaurants, bars and snack bars with tables, a kitchen and delivery.",
+        "STORE": "For counter sales that need a catalog, sales and reports.",
+        "SERVICES": "For workshops, repair shops and others who work with estimates.",
+        "always": "In every profile"
+      },
+      "areas": {
+        "service": {
+          "title": "From order to delivery",
+          "description": "Floor, kitchen and driver work on the same order, updated in real time."
         },
-        "bar": {
-          "title": "Bar management",
-          "description": "Manage drinks and cocktails precisely and avoid waste. Keep full control of your bar inventory and increase your profitability.",
-          "imageAlt": "Bar management"
+        "jobs": {
+          "title": "From estimate to finished job",
+          "description": "Labor and parts stay in the same document, from the first conversation to completion."
         },
-        "menu": {
-          "title": "Digital menu",
-          "description": "Update your menu in real time and make it easier for customers to choose. Add photos and detailed descriptions, and change prices instantly.",
-          "imageAlt": "Digital menu"
+        "team": {
+          "title": "Each person on their own screen",
+          "description": "Register up to 100 employees and 10 managers. The role defines what each one can open."
         },
-        "orders": {
-          "title": "Connected orders",
-          "description": "Orders recorded by servers appear instantly in the system and in the kitchen. Enjoy faster service and seamless communication throughout your restaurant.",
-          "imageAlt": "Connected restaurant orders"
-        },
-        "dashboard": {
-          "title": "Intuitive dashboards",
-          "description": "See your sales and key figures through detailed charts. Make decisions based on real data and track your business growth.",
-          "imageAlt": "Restaurant management dashboard"
-        },
-        "history": {
-          "title": "Complete history",
-          "description": "Review your full sales history for better control. Access past data and understand how your customers behave over time.",
-          "imageAlt": "Sales history"
-        },
-        "innovation": {
-          "title": "Innovative management",
-          "description": "Bring technology and intelligence to your business management. Stay ahead of the competition with modern, efficient tools.",
-          "imageAlt": "Innovative restaurant management"
-        },
-        "apps": {
-          "title": "Integrated apps",
-          "description": "Use dedicated versions for servers and customers to place orders. Make life easier for your customers and team with dedicated apps.",
-          "imageAlt": "Integrated restaurant apps"
+        "management": {
+          "title": "The day's numbers, no spreadsheet",
+          "description": "Sales and reports come from the orders and services your team already records."
         }
+      },
+      "modules": {
+        "ORDERS": "Open an order by table or customer and follow the total until it closes.",
+        "KITCHEN": "Items reach the kitchen queue and move from In preparation to Ready.",
+        "DELIVERIES": "Choose the driver, see the address and mark departure and completion.",
+        "SERVICES": "List what you do, with a description and a reference price.",
+        "ESTIMATES": "Add services and products to an estimate and record the customer’s approval.",
+        "SERVICE_ORDERS": "Follow due date, assignee and stage. Additional items need a new approval.",
+        "EMPLOYEES": "Cooks open only the kitchen; drivers, only the deliveries.",
+        "SCHEDULE": "Build the weekly shifts and mark special hours on the calendar.",
+        "DEVICES": "See which devices use the account and remove the ones no longer in use.",
+        "SALES": "See what was sold, by whom and how it was paid, with the period total.",
+        "PRODUCTS": "Organize the catalog by type, with price and photo.",
+        "REPORTS": "See the best-selling products and peak hours. Export to Excel or PDF."
+      },
+      "app": {
+        "title": "At the counter, the Android app",
+        "description": "Your team works from the phone, and everything shows up in the web dashboard.",
+        "offline": "Without internet, the app keeps recording and syncs when the connection returns.",
+        "bluetooth": "Prints the receipt on a Bluetooth thermal printer.",
+        "webPrint": "The web dashboard prints on 44 to 110 mm rolls or A4.",
+        "sampleShop": "CASA AURORA",
+        "sampleTable": "Table 3"
+      },
+      "faq": {
+        "title": "Frequently asked questions",
+        "items": {
+          "free": {
+            "question": "Do I need to pay to start?",
+            "answer": "No. The Free plan has no charge and includes 60 products, 3 devices, 30 prints per day and 5 reports per month."
+          },
+          "modules": {
+            "question": "Can I use more than one business profile?",
+            "answer": "Yes. A workshop with a snack bar, for example, turns on the food and service profiles in the same account."
+          },
+          "offline": {
+            "question": "Does it work without internet?",
+            "answer": "The Android app works offline and syncs later. The web dashboard needs a connection."
+          },
+          "printer": {
+            "question": "Which printer can I use?",
+            "answer": "In the app, a Bluetooth thermal printer. In the web dashboard, any printer installed on the computer, roll or A4."
+          },
+          "access": {
+            "question": "Can my employees see the revenue?",
+            "answer": "Not in the reports: only the owner and managers can open them. Cooks and drivers see only their own queue."
+          }
+        }
+      },
+      "cta": {
+        "title": "Record your first order today",
+        "description": "Create the account, choose the business profile and start on the Free plan."
       }
     },
     "plans": {
-      "title": "Flexible plans",
-      "description": "Choose the ideal plan to help your business grow.",
+      "title": "Every module in every plan",
+      "description": "What changes between plans is the usage limits.",
       "monthly": "Monthly",
-      "monthlyDescription": "Total flexibility for your business",
       "monthlyUnit": "/month",
       "features": {
-        "fullAccess": "Full access to the system",
         "prioritySupport": "Priority support",
         "cancelAnytime": "Cancel anytime",
-        "sameAsMonthly": "Everything in the monthly plan",
-        "discount": "About 27% off",
         "annualBilling": "Annual billing",
         "freeProducts": "Up to 60 registered products",
         "freeDevices": "Up to 3 devices",
@@ -167,9 +211,7 @@
         "enterpriseDevices": "15 devices included"
       },
       "subscribeMonthly": "Subscribe monthly",
-      "popular": "Most popular",
       "annual": "Annual",
-      "annualDescription": "Save with annual billing",
       "annualUnit": "/year",
       "equivalentMonthly": "Equivalent to {{price}}/month",
       "subscribeAnnual": "Subscribe annually",
@@ -180,7 +222,26 @@
       "enterpriseDescription": "For establishments with high device volume.",
       "enterpriseExtraDevice": "+ R$8.00 per extra device above 15",
       "subscribeEnterprise": "Subscribe to Enterprise",
-      "continueFree": "Continue on Free"
+      "continueFree": "Continue on Free",
+      "freeDescription": "To start and try it in your daily work.",
+      "paidDescription": "To run without limits on products, prints and reports.",
+      "compare": {
+        "title": "Compare the limits",
+        "limit": "Limit",
+        "products": "Registered products",
+        "devices": "Devices",
+        "prints": "Prints per day",
+        "reports": "Reports per month",
+        "access": "Who opens reports",
+        "billing": "Billing",
+        "unlimited": "No limit",
+        "extraDevice": "15, plus {{price}} per extra",
+        "ownerOnly": "Owner only",
+        "ownerManagers": "Owner and managers",
+        "noCharge": "No charge",
+        "monthlyOrAnnual": "Monthly or annual",
+        "monthlyOnly": "Monthly"
+      }
     },
     "notFound": {
       "code": "404",

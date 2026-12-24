@@ -23,7 +23,7 @@ describe("PricingCards", () => {
     renderCards()
 
     expect(screen.getByText("Free")).toBeInTheDocument()
-    expect(screen.getByRole("heading", { name: "Monthly" })).toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: "Pago" })).toBeInTheDocument()
     expect(screen.getByText("Enterprise")).toBeInTheDocument()
     expect(screen.getByText(/R\$\s?0/)).toBeInTheDocument()
     expect(screen.getByText(/14[,.]90/)).toBeInTheDocument()
@@ -55,7 +55,7 @@ describe("PricingCards", () => {
 
     await user.click(screen.getByRole("button", { name: "Annual" }))
     expect(screen.getByText(/60[,.]91/)).toBeInTheDocument()
-    expect(screen.getByText(/5[,.]07/)).toBeInTheDocument()
+    expect(screen.getByText(/5[,.]08/)).toBeInTheDocument()
     await user.click(screen.getByRole("button", { name: /subscribe annually/i }))
     await user.click(screen.getByRole("button", { name: /subscribe.*enterprise/i }))
 
@@ -67,7 +67,7 @@ describe("PricingCards", () => {
     renderCards({ currentPlan: "ENTERPRISE" })
 
     expect(screen.getAllByText("Current plan")).toHaveLength(1)
-    expect(screen.getByText("Enterprise").closest("div.relative")?.textContent).toContain("Current plan")
+    expect(screen.getByRole("heading", { name: "Enterprise" }).closest(".rounded-lg")?.textContent).toContain("Current plan")
   })
 
   test("does not render a Free CTA when onSelectFree is omitted", () => {

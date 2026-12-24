@@ -1,6 +1,7 @@
-import { Show } from "solid-js"
+import { children, Show, type JSX } from "solid-js"
 import { LogOut, Menu } from "lucide-solid"
 
+import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { ModeToggle } from "@/components/mode-toggle"
 import logo from "@/assets/images/logo.svg"
@@ -11,10 +12,13 @@ import { useTranslation } from "@/i18n/solid"
 interface NavbarProps {
   // Only the DashboardLayout passes it (opens the sidebar drawer on mobile).
   onMenuClick?: () => void
+  // Section links of the landing; they take the place of the establishment name.
+  children?: JSX.Element
 }
 
 export function Navbar(props: NavbarProps) {
   const { isAuthenticated, user, logout } = useAuth()
+  const sections = children(() => props.children)
   const confirm = useConfirm()
   const { t: tCommon } = useTranslation("common")
   const { t: tAuth } = useTranslation("auth")
@@ -50,18 +54,20 @@ export function Navbar(props: NavbarProps) {
           </a>
         </div>
 
-        <Show when={isAuthenticated() && user()?.establishment}>
+        {sections()}
+
+        <Show when={!sections() && isAuthenticated() && user()?.establishment}>
           <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 hidden md:block">
             <span class="font-semibold text-lg">{establishmentLabel()}</span>
           </div>
         </Show>
 
-        <nav class="flex items-center gap-4">
+        <nav class={cn("flex items-center gap-4", sections() && "ml-auto mr-3 lg:mx-0")}>
           <ModeToggle />
           <Show
             when={isAuthenticated()}
             fallback={
-              <a href="/login">
+              <a href="/login" class={sections() ? "hidden sm:block" : undefined}>
                 <Button variant="outline">{tNavigation("login")}</Button>
               </a>
             }

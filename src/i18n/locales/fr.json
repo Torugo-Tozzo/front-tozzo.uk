@@ -96,67 +96,111 @@
     "maximumTotal": "Total maximum",
     "confirmQuestion": "Êtes-vous sûr ?",
     "landing": {
-      "heroImageAlt": "Intérieur d'un restaurant",
-      "heroTitle": "Une gestion intelligente pour",
-      "heroHighlight": "les restaurants et les bars",
-      "heroDescription": "Simplifiez vos commandes, gérez vos stocks et augmentez vos ventes grâce à notre plateforme complète de gestion.",
+      "heroTitle": "Commandes, services et équipe dans un seul système",
+      "heroDescription": "Tozzo.uk organise la journée des restaurants, boutiques et prestataires de services : de la commande au devis, du planning au rapport.",
       "startUsing": "Commencer",
-      "viewPlans": "Voir les plans",
-      "features": {
-        "kitchen": {
-          "title": "Gestion de la cuisine",
-          "description": "Envoyez les commandes directement en cuisine, sans erreurs ni retards. Optimisez le flux de travail de votre équipe et veillez à ce que chaque commande soit parfaite et servie à temps.",
-          "imageAlt": "Gestion de la cuisine"
+      "viewPlans": "Voir les forfaits",
+      "heroImageAlt": "Écran des commandes de Tozzo.uk avec le menu des modules",
+      "nav": {
+        "label": "Sections de la page",
+        "service": "Commandes",
+        "jobs": "Services",
+        "team": "Équipe",
+        "management": "Gestion",
+        "pricing": "Forfaits",
+        "faq": "Questions",
+        "signup": "Créer un compte",
+        "dashboard": "Ouvrir le tableau de bord",
+        "close": "Fermer le menu"
+      },
+      "shotAlt": "Écran {{module}} de Tozzo.uk",
+      "profiles": {
+        "title": "Activez seulement ce que votre activité utilise",
+        "description": "Au premier accès, vous choisissez un ou plusieurs profils et le menu affiche leurs modules. Vous pouvez changer ensuite dans les Paramètres.",
+        "FOOD": "Pour les restaurants, bars et snacks avec salle, cuisine et livraison.",
+        "STORE": "Pour la vente au comptoir, avec catalogue, ventes et rapports.",
+        "SERVICES": "Pour les ateliers, réparateurs et autres métiers qui travaillent sur devis.",
+        "always": "Dans tous les profils"
+      },
+      "areas": {
+        "service": {
+          "title": "De la commande à la livraison",
+          "description": "La salle, la cuisine et le livreur travaillent sur la même commande, mise à jour en temps réel."
         },
-        "bar": {
-          "title": "Gestion du bar",
-          "description": "Gérez les boissons et les cocktails avec précision et évitez le gaspillage. Gardez le contrôle total du stock de votre bar et augmentez votre rentabilité.",
-          "imageAlt": "Gestion du bar"
+        "jobs": {
+          "title": "Du devis au travail terminé",
+          "description": "La main-d’œuvre et les pièces restent dans le même document, du premier échange à la fin."
         },
-        "menu": {
-          "title": "Menu numérique",
-          "description": "Mettez votre menu à jour en temps réel et facilitez le choix de vos clients. Ajoutez des photos et des descriptions détaillées, et modifiez les prix instantanément.",
-          "imageAlt": "Menu numérique"
+        "team": {
+          "title": "Chacun sur son écran",
+          "description": "Enregistrez jusqu’à 100 employés et 10 responsables. Le rôle définit ce que chacun peut ouvrir."
         },
-        "orders": {
-          "title": "Commandes connectées",
-          "description": "La commande saisie par le serveur apparaît instantanément dans le système et en cuisine. Gagnez en rapidité et profitez d'une communication intégrée dans votre restaurant.",
-          "imageAlt": "Commandes connectées"
-        },
-        "dashboard": {
-          "title": "Tableaux de bord intuitifs",
-          "description": "Visualisez vos ventes et vos chiffres grâce à des graphiques détaillés. Prenez des décisions fondées sur des données réelles et suivez la croissance de votre activité.",
-          "imageAlt": "Tableau de bord de gestion de restaurant"
-        },
-        "history": {
-          "title": "Historique complet",
-          "description": "Consultez l'historique de toutes vos ventes pour mieux les contrôler. Accédez aux anciennes données et comprenez le comportement de vos clients au fil du temps.",
-          "imageAlt": "Historique des ventes"
-        },
-        "innovation": {
-          "title": "Gestion innovante",
-          "description": "Innovez dans la gestion de votre activité grâce à la technologie et à l'intelligence. Prenez une longueur d'avance sur la concurrence avec des outils modernes et efficaces.",
-          "imageAlt": "Gestion innovante de restaurant"
-        },
-        "apps": {
-          "title": "Applications intégrées",
-          "description": "Utilisez des versions dédiées aux serveurs et aux clients pour passer des commandes. Facilitez la vie de vos clients et de votre équipe grâce à des applications dédiées.",
-          "imageAlt": "Applications intégrées pour restaurants"
+        "management": {
+          "title": "Les chiffres du jour, sans tableur",
+          "description": "Les ventes et les rapports viennent des commandes et services que l’équipe enregistre déjà."
         }
+      },
+      "modules": {
+        "ORDERS": "Ouvrez la commande par table ou client et suivez le total jusqu’à la clôture.",
+        "KITCHEN": "Les articles arrivent en cuisine et passent de En préparation à Prêt.",
+        "DELIVERIES": "Choisissez le livreur, consultez l’adresse et marquez le départ et la fin.",
+        "SERVICES": "Enregistrez vos prestations, avec description et prix de référence.",
+        "ESTIMATES": "Ajoutez services et produits à un devis et enregistrez l’accord du client.",
+        "SERVICE_ORDERS": "Suivez échéance, responsable et étape. Les suppléments demandent un nouvel accord.",
+        "EMPLOYEES": "Les cuisiniers ouvrent seulement la cuisine ; les livreurs, seulement les livraisons.",
+        "SCHEDULE": "Créez les horaires de la semaine et marquez les horaires spéciaux au calendrier.",
+        "DEVICES": "Voyez quels appareils utilisent le compte et retirez ceux qui ne servent plus.",
+        "SALES": "Voyez ce qui a été vendu, par qui et comment, avec le total de la période.",
+        "PRODUCTS": "Organisez le catalogue par type, avec prix et photo.",
+        "REPORTS": "Voyez les produits les plus vendus et les heures de pointe. Exportez en Excel ou PDF."
+      },
+      "app": {
+        "title": "Au comptoir, l’application Android",
+        "description": "L’équipe travaille sur le téléphone et tout apparaît dans le tableau de bord web.",
+        "offline": "Sans internet, l’application continue d’enregistrer et se synchronise au retour de la connexion.",
+        "bluetooth": "Imprime le reçu sur une imprimante thermique Bluetooth.",
+        "webPrint": "Le tableau de bord web imprime sur rouleaux de 44 à 110 mm ou en A4.",
+        "sampleShop": "CASA AURORA",
+        "sampleTable": "Table 3"
+      },
+      "faq": {
+        "title": "Questions fréquentes",
+        "items": {
+          "free": {
+            "question": "Dois-je payer pour commencer ?",
+            "answer": "Non. Le forfait Gratuit est sans frais et comprend 60 produits, 3 appareils, 30 impressions par jour et 5 rapports par mois."
+          },
+          "modules": {
+            "question": "Puis-je utiliser plusieurs profils d’activité ?",
+            "answer": "Oui. Un atelier avec un snack, par exemple, active les profils restauration et services dans le même compte."
+          },
+          "offline": {
+            "question": "Cela fonctionne-t-il sans internet ?",
+            "answer": "L’application Android fonctionne hors ligne et se synchronise ensuite. Le tableau de bord web a besoin d’une connexion."
+          },
+          "printer": {
+            "question": "Quelle imprimante puis-je utiliser ?",
+            "answer": "Dans l’application, une imprimante thermique Bluetooth. Dans le tableau de bord web, toute imprimante installée sur l’ordinateur, en rouleau ou A4."
+          },
+          "access": {
+            "question": "Mes employés voient-ils le chiffre d’affaires ?",
+            "answer": "Pas dans les rapports : seuls le propriétaire et les responsables les ouvrent. Cuisiniers et livreurs voient seulement leur propre file."
+          }
+        }
+      },
+      "cta": {
+        "title": "Enregistrez votre première commande aujourd’hui",
+        "description": "Créez le compte, choisissez le profil de l’activité et commencez avec le forfait Gratuit."
       }
     },
     "plans": {
-      "title": "Plans flexibles",
-      "description": "Choisissez le plan idéal pour faire grandir votre établissement.",
+      "title": "Tous les modules dans tous les forfaits",
+      "description": "Ce qui change d’un forfait à l’autre, ce sont les limites d’utilisation.",
       "monthly": "Mensuel",
-      "monthlyDescription": "Une flexibilité totale pour votre établissement",
       "monthlyUnit": "/mois",
       "features": {
-        "fullAccess": "Accès complet au système",
         "prioritySupport": "Assistance prioritaire",
         "cancelAnytime": "Résiliez quand vous voulez",
-        "sameAsMonthly": "Tout ce qui est inclus dans le plan mensuel",
-        "discount": "Remise d'environ 27 %",
         "annualBilling": "Facturation annuelle",
         "freeProducts": "Jusqu'à 60 produits enregistrés",
         "freeDevices": "Jusqu'à 3 appareils",
@@ -167,9 +211,7 @@
         "enterpriseDevices": "15 appareils inclus"
       },
       "subscribeMonthly": "S'abonner au plan mensuel",
-      "popular": "Le plus populaire",
       "annual": "Annuel",
-      "annualDescription": "Économisez avec la facturation annuelle",
       "annualUnit": "/an",
       "equivalentMonthly": "Équivalent à {{price}}/mois",
       "subscribeAnnual": "S'abonner au plan annuel",
@@ -180,7 +222,26 @@
       "enterpriseDescription": "Pour les établissements avec un grand volume d'appareils.",
       "enterpriseExtraDevice": "+ 8,00 R$ par appareil supplémentaire au-delà de 15",
       "subscribeEnterprise": "S'abonner à Enterprise",
-      "continueFree": "Continuer avec Free"
+      "continueFree": "Continuer avec Free",
+      "freeDescription": "Pour commencer et essayer au quotidien.",
+      "paidDescription": "Pour travailler sans limite de produits, d’impressions et de rapports.",
+      "compare": {
+        "title": "Comparez les limites",
+        "limit": "Limite",
+        "products": "Produits enregistrés",
+        "devices": "Appareils",
+        "prints": "Impressions par jour",
+        "reports": "Rapports par mois",
+        "access": "Qui ouvre les rapports",
+        "billing": "Facturation",
+        "unlimited": "Sans limite",
+        "extraDevice": "15, plus {{price}} par appareil",
+        "ownerOnly": "Propriétaire seulement",
+        "ownerManagers": "Propriétaire et responsables",
+        "noCharge": "Sans frais",
+        "monthlyOrAnnual": "Mensuelle ou annuelle",
+        "monthlyOnly": "Mensuelle"
+      }
     },
     "notFound": {
       "code": "404",
