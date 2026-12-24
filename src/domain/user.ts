@@ -13,6 +13,10 @@ export interface Establishment {
   businessProfiles?: BusinessProfile[]
   visibleModules?: BusinessModule[]
   preferencesRevision: number
+  city?: string | null
+  state?: string | null
+  /** ISO 3166-1 alpha-2. */
+  country?: string | null
 }
 
 export interface User {
@@ -41,6 +45,9 @@ export function toUser(me: Me): User {
           businessProfiles: (establishment.businessProfiles ?? undefined) as BusinessProfile[] | undefined,
           visibleModules: (establishment.visibleModules ?? undefined) as BusinessModule[] | undefined,
           preferencesRevision: establishment.preferencesRevision,
+          city: establishment.city,
+          state: establishment.state,
+          country: establishment.country,
         }
       : undefined,
   }

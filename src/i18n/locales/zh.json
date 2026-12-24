@@ -447,6 +447,28 @@
     "hoursSaveError": "无法保存营业时间。"
   },
   "orders": {
+    "address": {
+      "country": "国家/地区",
+      "chooseCountry": "选择国家/地区",
+      "state": "州/省",
+      "city": "城市",
+      "zipCode": "邮政编码",
+      "zipCodeNotFound": "找不到此邮编，请手动填写地址。",
+      "street": "街道",
+      "number": "门牌号",
+      "noNumber": "无门牌号",
+      "neighborhood": "街区",
+      "neighborhoodHint": "选填，但有助于找到正确的街道。",
+      "complement": "地址补充",
+      "complementPlaceholder": "公寓、房间等",
+      "reference": "参照物",
+      "referencePlaceholder": "例如：药店旁边",
+      "optional": "选填",
+      "incomplete": "请填写街道、门牌号、城市和国家/地区。",
+      "incompletePlace": "店铺地址尚未填写完整。店主在“设置”中填写城市、州/省和国家/地区后，这里会自动填好。",
+      "split": "拆分为多个字段",
+      "placesSource": "地点数据："
+    },
     "title": "订单",
     "pageTitle": "订单 — {{establishment}}",
     "recent": "最近订单",
@@ -476,6 +498,13 @@
     "empty": "未找到订单。"
   },
   "deliveries": {
+    "navigate": "导航",
+    "navigateTitle": "用以下应用打开地址",
+    "mapsApp": {
+      "google": "Google Maps",
+      "waze": "Waze",
+      "apple": "Apple Maps"
+    },
     "pageTitle": "配送 — {{establishment}}",
     "establishmentFallback": "商家",
     "boardTitle": "配送订单",
@@ -928,8 +957,6 @@
       "addressNumber": "门牌号",
       "addressComplement": "地址补充",
       "addressNeighborhood": "街区",
-      "addressCity": "城市",
-      "addressState": "州",
       "cnpj": "税务识别号 (CNPJ)",
       "save": "保存信息",
       "saving": "正在保存...",
@@ -1039,6 +1066,7 @@
     "employee": "员工"
   },
   "errors": {
+    "deliveryAddressIncomplete": "配送地址需要街道、城市和有效的国家/地区。",
     "generic": "出现问题。",
     "sessionExpired": "您的会话已过期。",
     "loadOrders": "加载订单时出错。",

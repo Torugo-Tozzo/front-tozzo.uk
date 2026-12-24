@@ -66,10 +66,11 @@ async function ordersBackend(page: Page, options: { closeError?: string; deleteE
     const found = match ? orders.find((item) => item.id === match[1]) : undefined
     if (method === 'GET' && match && !match[2]) return found ? { status: 200, body: found } : problem(404, 'ORDER_NOT_FOUND')
     if (method === 'POST' && path === '/v1/orders') {
-      const input = body as { id: string; customerName?: string; isDelivery: boolean; deliveryAddress?: string; items: { productId: string; quantity: number }[] }
+      const input = body as { id: string; customerName?: string; isDelivery: boolean; deliveryAddress?: string; deliveryAddressDetails?: Record<string, string>; items: { productId: string; quantity: number }[] }
       const base: V1Order = {
         ...orders[0], id: input.id, customerName: input.customerName ?? null, status: 'OPEN', isDelivery: input.isDelivery,
-        deliveryAddress: input.deliveryAddress ?? null, delivery: null, seller: { id: 'usr-owner', name: 'Victor Tozzo' },
+        deliveryAddress: input.deliveryAddress ?? (input.deliveryAddressDetails ? `${input.deliveryAddressDetails.street}, ${input.deliveryAddressDetails.number}` : null),
+        deliveryAddressDetails: input.deliveryAddressDetails ?? null, delivery: null, seller: { id: 'usr-owner', name: 'Victor Tozzo' },
         openedAt: '2026-10-01T18:00:00.000Z', items: [],
       }
       orders = [withItems(base, input.items, fresh), ...orders]
@@ -115,6 +116,41 @@ const openOrders = async (page: Page) => {
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('tozzo.locale', 'pt-BR'))
+})
+
+test('orders: a delivery takes the address in fields, from the CEP and the establishment', async ({ page }) => {
+  test.setTimeout(60_000)
+  const calls = await ordersBackend(page)
+  let cepRequests = 0
+  await page.route('https://viacep.com.br/**', (route) => {
+    cepRequests += 1
+    return route.fulfill({ json: { logradouro: 'Rua da Conceição', bairro: 'Centro', localidade: 'Niterói', uf: 'RJ' }, headers: { 'Access-Control-Allow-Origin': '*' } })
+  })
+  await openOrders(page)
+  await page.getByRole('button', { name: 'Novo pedido' }).click()
+  await dialog(page).getByPlaceholder('Buscar produto...').fill('salada')
+  await dialog(page).getByText('X-Salada', { exact: true }).click()
+  await dialog(page).getByLabel('Pedido para entrega').check()
+
+  await expect(dialog(page).getByLabel('País')).toHaveValue('BR')
+  await expect(dialog(page).getByLabel('Cidade')).toHaveValue('São Paulo')
+  await dialog(page).getByLabel(/^CEP/).fill('24020-005')
+  await expect(dialog(page).getByLabel('Cidade')).toHaveValue('Niterói')
+  await expect(dialog(page).getByLabel('Rua', { exact: true })).toHaveValue('Rua da Conceição')
+  expect(cepRequests).toBe(1)
+
+  // Nothing is sent without the number.
+  await dialog(page).getByRole('button', { name: 'Confirmar' }).click()
+  await expect(page.getByText('Preencha a rua, o número, a cidade e o país.')).toBeVisible()
+  await expect(dialog(page).getByLabel('Número', { exact: true })).toBeFocused()
+  await dialog(page).getByLabel('Número', { exact: true }).fill('95')
+  await dialog(page).getByRole('button', { name: 'Confirmar' }).click()
+  await expect(dialog(page)).toHaveCount(0)
+  expect(calls[0].body).toMatchObject({
+    isDelivery: true,
+    deliveryAddressDetails: { street: 'Rua da Conceição', number: '95', neighborhood: 'Centro', city: 'Niterói', state: 'RJ', country: 'BR', zipCode: '24020-005' },
+  })
+  await expect(main(page).getByText('Rua da Conceição, 95')).toBeVisible()
 })
 
 test('orders: create, edit items and close with a payment method', async ({ page }) => {

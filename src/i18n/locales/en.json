@@ -447,6 +447,28 @@
     "hoursSaveError": "Could not save opening hours."
   },
   "orders": {
+    "address": {
+      "country": "Country",
+      "chooseCountry": "Choose the country",
+      "state": "State / province",
+      "city": "City",
+      "zipCode": "ZIP / postal code",
+      "zipCodeNotFound": "We could not find this postal code. Type the address by hand.",
+      "street": "Street",
+      "number": "Number",
+      "noNumber": "No number",
+      "neighborhood": "Neighborhood",
+      "neighborhoodHint": "Not required, but it helps to find the right street.",
+      "complement": "Address line 2",
+      "complementPlaceholder": "Apartment, suite, etc.",
+      "reference": "Landmark",
+      "referencePlaceholder": "E.g. next to the pharmacy",
+      "optional": "optional",
+      "incomplete": "Fill in the street, the number, the city and the country.",
+      "incompletePlace": "The establishment has no complete address yet. Once the owner fills in the city, state and country in Settings, they come ready here.",
+      "split": "Split into fields",
+      "placesSource": "Places:"
+    },
     "title": "Orders",
     "pageTitle": "Orders — {{establishment}}",
     "recent": "Recent orders",
@@ -476,6 +498,13 @@
     "empty": "No orders found."
   },
   "deliveries": {
+    "navigate": "Navigate",
+    "navigateTitle": "Open the address in",
+    "mapsApp": {
+      "google": "Google Maps",
+      "waze": "Waze",
+      "apple": "Apple Maps"
+    },
     "pageTitle": "Deliveries — {{establishment}}",
     "establishmentFallback": "Establishment",
     "boardTitle": "Delivery orders",
@@ -928,8 +957,6 @@
       "addressNumber": "Number",
       "addressComplement": "Complement",
       "addressNeighborhood": "Neighborhood",
-      "addressCity": "City",
-      "addressState": "State",
       "cnpj": "Tax ID (CNPJ)",
       "save": "Save information",
       "saving": "Saving...",
@@ -1039,6 +1066,7 @@
     "employee": "Employee"
   },
   "errors": {
+    "deliveryAddressIncomplete": "The delivery address needs a street, a city and a valid country.",
     "generic": "Something went wrong.",
     "sessionExpired": "Your session has expired.",
     "loadOrders": "Error loading orders.",

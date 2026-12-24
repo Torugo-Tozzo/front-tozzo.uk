@@ -48,6 +48,7 @@ function ordersApi(list: () => unknown[], handler: Handler = () => undefined) {
       return found ? json(200, found) : problem(404, 'ORDER_NOT_FOUND')
     }
     if (call.path === '/v1/product-types') return json(200, [])
+    if (call.path === '/v1/places/countries') return json(200, { items: ['BR', 'US'] })
     if (call.path === '/v1/products') return json(200, page([catalogProduct]))
     return undefined
   })
@@ -263,12 +264,18 @@ describe('OrdersPage', () => {
     const dialog = await screen.findByRole('dialog')
     await user.click(await within(dialog).findByText('Soda'))
     await user.click(within(dialog).getByRole('checkbox', { name: 'Delivery order' }))
-    await user.type(within(dialog).getByRole('textbox', { name: 'Delivery address' }), '  Rua C, 30 ')
+    await user.type(within(dialog).getByLabelText('Street'), '  Rua C ')
+    await user.type(within(dialog).getByLabelText('Number'), '30')
+    await within(dialog).findByRole('option', { name: 'Brazil' })
+    await user.selectOptions(within(dialog).getByLabelText('Country'), 'BR')
+    await user.type(within(dialog).getByLabelText('City'), 'Santos')
     await user.click(within(dialog).getByRole('button', { name: 'Confirm' }))
     await dialogClosed()
 
-    expect((writes(api.calls)[0].body as Record<string, unknown>)).toMatchObject({ isDelivery: true, deliveryAddress: 'Rua C, 30', items: [{ productId: 'product-3', quantity: 1 }] })
+    expect((writes(api.calls)[0].body as Record<string, unknown>)).toMatchObject({ isDelivery: true, deliveryAddressDetails: { street: 'Rua C', number: '30', city: 'Santos', country: 'BR' }, items: [{ productId: 'product-3', quantity: 1 }] })
     expect(writes(api.calls)[0].body).not.toHaveProperty('customerName')
+    // The API writes the text from the fields.
+    expect(writes(api.calls)[0].body).not.toHaveProperty('deliveryAddress')
   })
 
   it('edits the items with PUT, keeping the ids of the existing ones', async () => {

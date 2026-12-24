@@ -5,7 +5,7 @@ import { accessToken, endSession, startSession, type SessionBody } from './sessi
 
 const me = {
   id: 'u1', name: 'Ana', email: 'ana@example.com', emailVerified: true, phone: null, locale: 'pt-BR', role: 'OWNER',
-  establishment: { id: 'e1', tradeName: 'Tozzo', status: 'ACTIVE', plan: 'PAID', category: null, businessProfiles: ['FOOD'], visibleModules: [], preferencesRevision: 1 },
+  establishment: { id: 'e1', tradeName: 'Tozzo', status: 'ACTIVE', plan: 'PAID', category: null, businessProfiles: ['FOOD'], visibleModules: [], preferencesRevision: 1, city: null, state: null, country: null },
 } as SessionBody['user']
 
 const session = (token: string): SessionBody => ({ accessToken: token, accessTokenExpiresAt: '2026-10-01T18:15:00Z', user: me })

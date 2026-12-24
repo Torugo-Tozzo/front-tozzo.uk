@@ -28,12 +28,14 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { IconButton } from "@/components/ui/icon-button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { useAuth } from "@/contexts/AuthContext"
 import { useConfirm } from "@/contexts/ConfirmContext"
 import type { OrderItemStatus } from "@/domain/models"
 import { useErrorMessage } from "@/i18n/error-message"
 import { formatDateTime, formatNumber } from "@/i18n/format"
 import { normalizeLocale } from "@/i18n/locale"
 import { useTranslation } from "@/i18n/solid"
+import { defaultPlace, type DeliveryInput } from "@/lib/address"
 import { createCursorPages, totalPagesOf } from "@/lib/cursor-pages"
 import { createMinLoading } from "@/lib/min-loading"
 import { centsFromInput, formatCents } from "@/lib/money"
@@ -69,6 +71,7 @@ export function PedidosTab() {
   const { t: tPrinter } = useTranslation("printer")
   const localizedError = useErrorMessage()
   const activeLocale = () => normalizeLocale(language())
+  const { user } = useAuth()
   const confirm = useConfirm()
   const queryClient = useQueryClient()
   const pages = createCursorPages(10)
@@ -143,9 +146,11 @@ export function PedidosTab() {
   }
 
   const save = createMutation(() => ({
-    mutationFn: async (input: { order: Order | null; customerName: string; items: ConfirmedItem[]; delivery?: { isDelivery: boolean; deliveryAddress: string | null } }) => {
+    mutationFn: async (input: { order: Order | null; customerName: string; items: ConfirmedItem[]; delivery?: DeliveryInput }) => {
       const isDelivery = input.delivery?.isDelivery ?? false
-      const deliveryAddress = isDelivery && input.delivery?.deliveryAddress ? { deliveryAddress: input.delivery.deliveryAddress } : {}
+      const { deliveryAddress: text, deliveryAddressDetails: details } = input.delivery ?? {}
+      // In fields the API writes the text itself; an old order keeps its text.
+      const deliveryAddress = !isDelivery ? {} : details ? { deliveryAddressDetails: details } : text ? { deliveryAddress: text } : {}
       if (input.order) {
         return updateOrder(input.order.id, {
           // The version the editor shows: a change made elsewhere since
@@ -307,7 +312,7 @@ export function PedidosTab() {
     }
   }
 
-  const handleModalConfirm = async (name: string, items: ConfirmedItem[], delivery?: { isDelivery: boolean; deliveryAddress: string | null }) => {
+  const handleModalConfirm = async (name: string, items: ConfirmedItem[], delivery?: DeliveryInput) => {
     // Rejects on failure: the modal keeps what was typed.
     await save.mutateAsync({ order: currentOrder(), customerName: name, items, delivery })
   }
@@ -373,7 +378,8 @@ export function PedidosTab() {
             onConfirm={handleModalConfirm}
             title={currentOrder() ? tOrders("edit") : tOrders("new")}
             initialClientName={currentOrder()?.customerName || ""}
-            initialDelivery={{ isDelivery: currentOrder()?.isDelivery ?? false, deliveryAddress: currentOrder()?.deliveryAddress ?? null }}
+            initialDelivery={{ isDelivery: currentOrder()?.isDelivery ?? false, deliveryAddress: currentOrder()?.deliveryAddress ?? null, deliveryAddressDetails: currentOrder()?.deliveryAddressDetails }}
+            establishmentPlace={defaultPlace(user()?.establishment, activeLocale())}
             initialItems={currentOrderItems()}
             isEditing={!!currentOrder()}
             resetKey={editorReload()}

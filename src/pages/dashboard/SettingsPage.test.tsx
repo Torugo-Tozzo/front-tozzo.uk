@@ -20,7 +20,7 @@ function view(patch: Partial<EstablishmentView> = {}): EstablishmentView {
   return {
     id: 'est-42', tradeName: 'Burger', phone: '11999999999', cnpj: '123', status: 'ACTIVE', plan: 'PAID', category: 'BURGER_SHOP',
     isLifetime: false, subscriptionExpiresAt: null, extraDevices: 0, logoUrl: null, createdAt: '2026-01-01T00:00:00Z',
-    address: { zipCode: '01001000', street: 'Rua A', number: '10', complement: 'Sala 1', neighborhood: 'Centro', city: 'São Paulo', state: 'SP' },
+    address: { zipCode: '01001000', street: 'Rua A', number: '10', complement: 'Sala 1', neighborhood: 'Centro', city: 'São Paulo', state: 'SP', country: null },
     limits: { devices: 8, products: null, reportsPerMonth: null, printsPerDay: null },
     usage: { devices: 3, activeProducts: 10, reportsThisMonth: 0, printsToday: 5 },
     ...patch,
@@ -188,10 +188,42 @@ describe('SettingsPage', () => {
     await user.type(tradeName, 'Novo Burger')
     await user.click(screen.getByRole('button', { name: 'Salvar informações' }))
     await waitFor(() => expect(api.calls.find((call) => call.method === 'PATCH')?.body).toEqual({
-      tradeName: 'Novo Burger', phone: '11999999999', zipCode: '01001000', addressStreet: 'Rua A', addressNumber: '10', addressComplement: 'Sala 1', addressNeighborhood: 'Centro', addressCity: 'São Paulo', addressState: 'SP', cnpj: '123',
+      tradeName: 'Novo Burger', phone: '11999999999', zipCode: '01001000', addressStreet: 'Rua A', addressNumber: '10', addressComplement: 'Sala 1', addressNeighborhood: 'Centro', addressCity: 'São Paulo', addressState: 'SP', addressCountry: 'BR', cnpj: '123',
     }))
     // The name is in the navbar too, which reads the session user.
     await waitFor(() => expect(authMocks.refreshUserProfile).toHaveBeenCalled())
+  })
+
+  it('suggests the states and cities of the country and fills the address from the CEP', async () => {
+    signIn('OWNER')
+    const api = mockApi(({ method, path }) => {
+      if (path === '/v1/places/countries') return json(200, { items: ['BR', 'PT'] })
+      if (path === '/v1/places/countries/BR') return json(200, { country: 'BR', states: [{ value: 'RJ', name: 'Rio de Janeiro', cities: ['Niterói'] }, { value: 'SP', name: 'São Paulo', cities: ['Santos', 'São Paulo'] }] })
+      if (path === '/v1/places/countries/PT') return json(200, { country: 'PT', states: [{ value: 'Lisboa', name: 'Lisboa', cities: ['Sintra'] }] })
+      if (path === '/ws/24020005/json/') return json(200, { logradouro: 'Rua da Conceição', bairro: 'Centro', localidade: 'Niterói', uf: 'RJ' })
+      if (path === '/v1/establishment') return json(200, view(method === 'PATCH' ? { tradeName: 'Salvo' } : {}))
+      return undefined
+    })
+    const user = userEvent.setup()
+    renderSettings()
+    const zipCode = await screen.findByRole('textbox', { name: 'CEP' })
+    await user.clear(zipCode)
+    await user.type(zipCode, '24020-005')
+    await waitFor(() => expect(screen.getByRole('combobox', { name: 'Cidade' })).toHaveValue('Niterói'))
+    expect(screen.getByRole('textbox', { name: 'Rua/Logradouro' })).toHaveValue('Rua da Conceição')
+    expect(screen.getByRole('combobox', { name: 'Estado / província' })).toHaveValue('RJ')
+
+    // Another country starts its own state and city.
+    await screen.findByRole('option', { name: 'Portugal' })
+    await user.selectOptions(screen.getByRole('combobox', { name: 'País' }), 'PT')
+    expect(screen.getByRole('combobox', { name: 'Cidade' })).toHaveValue('')
+    await user.type(screen.getByRole('combobox', { name: 'Estado / província' }), 'lisboa')
+    await waitFor(() => expect(api.to('/v1/places/countries/PT')).toHaveLength(1))
+    // A place out of the list is accepted.
+    await user.type(screen.getByRole('combobox', { name: 'Cidade' }), 'Vila Nova')
+    expect(screen.getByRole('combobox', { name: 'Estado / província' })).toHaveValue('Lisboa')
+    await user.click(screen.getByRole('button', { name: 'Salvar informações' }))
+    await waitFor(() => expect(api.calls.find((call) => call.method === 'PATCH')?.body).toMatchObject({ addressCountry: 'PT', addressState: 'Lisboa', addressCity: 'Vila Nova' }))
   })
 
   it('keeps the typed values when saving fails', async () => {

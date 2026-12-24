@@ -447,6 +447,28 @@
     "hoursSaveError": "Impossible d'enregistrer les heures d'ouverture."
   },
   "orders": {
+    "address": {
+      "country": "Pays",
+      "chooseCountry": "Choisissez le pays",
+      "state": "État / province",
+      "city": "Ville",
+      "zipCode": "Code postal",
+      "zipCodeNotFound": "Code postal introuvable. Saisissez l’adresse à la main.",
+      "street": "Rue",
+      "number": "Numéro",
+      "noNumber": "Sans numéro",
+      "neighborhood": "Quartier",
+      "neighborhoodHint": "Facultatif, mais aide à trouver la bonne rue.",
+      "complement": "Complément",
+      "complementPlaceholder": "Appartement, bureau, etc.",
+      "reference": "Point de repère",
+      "referencePlaceholder": "Ex. : à côté de la pharmacie",
+      "optional": "facultatif",
+      "incomplete": "Indiquez la rue, le numéro, la ville et le pays.",
+      "incompletePlace": "L’adresse de l’établissement est incomplète. Dès que le propriétaire renseigne la ville, l’état et le pays dans les Paramètres, ils sont préremplis ici.",
+      "split": "Répartir dans les champs",
+      "placesSource": "Lieux :"
+    },
     "title": "Commandes",
     "pageTitle": "Commandes — {{establishment}}",
     "recent": "Commandes récentes",
@@ -476,6 +498,13 @@
     "empty": "Aucune commande trouvée."
   },
   "deliveries": {
+    "navigate": "Itinéraire",
+    "navigateTitle": "Ouvrir l’adresse dans",
+    "mapsApp": {
+      "google": "Google Maps",
+      "waze": "Waze",
+      "apple": "Apple Maps"
+    },
     "pageTitle": "Livraisons — {{establishment}}",
     "establishmentFallback": "Établissement",
     "boardTitle": "Commandes à livrer",
@@ -928,8 +957,6 @@
       "addressNumber": "Numéro",
       "addressComplement": "Complément",
       "addressNeighborhood": "Quartier",
-      "addressCity": "Ville",
-      "addressState": "État",
       "cnpj": "Identifiant fiscal (CNPJ)",
       "save": "Enregistrer les informations",
       "saving": "Enregistrement...",
@@ -1039,6 +1066,7 @@
     "employee": "Employé"
   },
   "errors": {
+    "deliveryAddressIncomplete": "L’adresse de livraison doit avoir une rue, une ville et un pays valide.",
     "generic": "Une erreur s'est produite.",
     "sessionExpired": "Votre session a expiré.",
     "loadOrders": "Erreur lors du chargement des commandes.",

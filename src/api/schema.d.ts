@@ -882,6 +882,46 @@ export interface paths {
         patch: operations["setOrderItemStatus"];
         trace?: never;
     };
+    "/v1/places/countries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Country codes
+         * @description Data: Countries States Cities Database (https://github.com/dr5hn/countries-states-cities-database), ODbL 1.0.
+         */
+        get: operations["listCountries"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/places/countries/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * States and cities of a country
+         * @description Suggestions for address forms: an address may hold a city that is not listed. COUNTRY_INVALID for an unknown code. Data: Countries States Cities Database (https://github.com/dr5hn/countries-states-cities-database), ODbL 1.0.
+         */
+        get: operations["getCountryPlaces"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/product-types": {
         parameters: {
             query?: never;
@@ -1403,7 +1443,7 @@ export interface paths {
         put?: never;
         /**
          * Get a PowerSync token
-         * @description A 5-minute token for the PowerSync service at endpoint, scoped to the caller's establishment. The app asks for a new one when it expires. Not for COOK and DRIVER. SYNC_NOT_CONFIGURED (503) when the service is off in this environment.
+         * @description A 5-minute token for the PowerSync service at endpoint, scoped to the caller's establishment. The app asks for a new one when it expires. For OWNER, MANAGER, EMPLOYEE, COOK and DRIVER; the role in the token picks the data stream. SYNC_NOT_CONFIGURED (503) when the service is off in this environment.
          */
         post: operations["createSyncToken"];
         delete?: never;
@@ -1423,7 +1463,7 @@ export interface paths {
         put?: never;
         /**
          * Upload the queued writes of the app
-         * @description Applies the ops in order, each in its own transaction, with the rules and permissions of the matching REST route. Each op answers applied, rejected (with code; the app drops it and shows the refusal) or duplicate (already handled; code repeats the original rejection, if any). A rejected op does not stop the next ones. The device must be registered (DEVICE_NOT_REGISTERED, 403, keeps every op queued). Offline sales (sales PUT) keep the price and sold_at of the device; see the phase 8 plan for every accepted op.
+         * @description Applies the ops in order, each in its own transaction, with the rules and permissions of the matching REST route. Each op answers applied, rejected (with code; the app drops it and shows the refusal) or duplicate (already handled; code repeats the original rejection, if any). A rejected op does not stop the next ones. The device must be registered (DEVICE_NOT_REGISTERED, 403, keeps every op queued). Offline sales (sales PUT) keep the price and sold_at of the device. Accepted ops: sales PUT and PATCH {is_cancelled: true}; orders PUT, PATCH and DELETE (item lines are {id, product_id, quantity}: the id is the id of the item on the device and, for a line that is not an item of the order yet, becomes the id of the new item, which must be a UUID, SYNC_OP_INVALID otherwise, and unused, ORDER_ITEM_INVALID otherwise); orders PATCH {close: {payment_method}}; orders PATCH {delivery: {action: ASSIGN|UNASSIGN|START|WAIT, driver_id, external_driver_name, external_driver_phone, confirm_ready}}, alone in the op and without the version check of the REST route (a DRIVER may only START an order of theirs); order_items PATCH {status} (a COOK may only set IN_PREPARATION or READY); product_types PUT, PATCH and DELETE (OWNER); products PUT, PATCH and DELETE (OWNER and MANAGER); services PUT, PATCH and DELETE (OWNER; {name, description, reference_price_cents}, SERVICE_IN_USE while an open service order uses it); service_order_commands PUT {order_id, action, ...}: action CREATE or UPDATE {customer_name, description, due_at, responsible_id}, QUOTE or SUPPLEMENTS {items: [{product_id, service_id, description, details, quantity, unit_price_cents}]}, APPROVE, APPROVE_SUPPLEMENTS, START, COMPLETE, CANCEL, REOPEN or DELETE, without the version check of the REST routes; calendar_commands PUT {entry_id, action, ...}: action EVENT_CREATE or EVENT_UPDATE {type, employee_id, title, start_date, start_time, end_date, end_time, repeat_weekly, repeat_until}, SHIFT_CREATE or SHIFT_UPDATE {title, the same dates, members: [{employee_id, start_date, start_time, end_date, end_time}]}, EVENT_DELETE or SHIFT_DELETE (OWNER and MANAGER); print_logs PUT. Every op needs the role of the REST route it mirrors (ROLE_FORBIDDEN otherwise); a COOK or DRIVER has no other op.
          */
         post: operations["uploadSyncOps"];
         delete?: never;
@@ -1505,10 +1545,39 @@ export interface components {
         Address: {
             city: string | null;
             complement: string | null;
+            /** @description ISO 3166-1 alpha-2 */
+            country: string | null;
             neighborhood: string | null;
             number: string | null;
             state: string | null;
             street: string | null;
+            zipCode: string | null;
+        };
+        AddressBody: {
+            city: string;
+            complement?: string;
+            /** @description ISO 3166-1 alpha-2 */
+            country: string;
+            neighborhood?: string;
+            /** @description Omitted for an address without a number */
+            number?: string;
+            /** @description A hint for the driver, not part of the address */
+            reference?: string;
+            state?: string;
+            street: string;
+            zipCode?: string;
+        };
+        AddressDetails: {
+            city: string;
+            complement: string | null;
+            /** @description ISO 3166-1 alpha-2 */
+            country: string;
+            neighborhood: string | null;
+            /** @description null for an address without a number */
+            number: string | null;
+            reference: string | null;
+            state: string | null;
+            street: string;
             zipCode: string | null;
         };
         BoardDriver: {
@@ -1638,6 +1707,10 @@ export interface components {
         ConfirmEmailChangeRequest: {
             token: string;
         };
+        CountriesBody: {
+            /** @description ISO 3166-1 alpha-2 codes */
+            items: string[] | null;
+        };
         CreateCheckoutRequest: {
             /** @description monthly (default) or annual; ENTERPRISE is monthly only */
             interval?: string;
@@ -1646,8 +1719,10 @@ export interface components {
         };
         CreateOrderRequest: {
             customerName?: string;
-            /** @description Required for deliveries, up to 500 characters after trimming */
+            /** @description A delivery needs this or deliveryAddressDetails; up to 500 characters after trimming */
             deliveryAddress?: string;
+            /** @description The address in fields; deliveryAddress is then written from it */
+            deliveryAddressDetails?: components["schemas"]["AddressBody"];
             /**
              * Format: uuid
              * @description Client-generated id for idempotency
@@ -1967,11 +2042,15 @@ export interface components {
             businessProfiles: string[] | null;
             /** @enum {string|null} */
             category: "BURGER_SHOP" | "PIZZERIA" | "ICE_CREAM_SHOP" | "COFFEE_SHOP" | "SNACK_BAR" | "OTHER" | null;
+            city: string | null;
+            /** @description ISO 3166-1 alpha-2 */
+            country: string | null;
             id: string;
             /** @enum {string} */
             plan: "FREE" | "PAID" | "LEGACY_PAID" | "ENTERPRISE";
             /** Format: int32 */
             preferencesRevision: number;
+            state: string | null;
             /** @enum {string} */
             status: "ACTIVE" | "PENDING_PAYMENT" | "SUSPENDED" | "DELETED";
             tradeName: string;
@@ -1991,7 +2070,7 @@ export interface components {
              * @description Id of the op, generated by the app; a repeated op answers duplicate
              */
             opId: string;
-            /** @description Local table: sales, orders, order_items, products, product_types or print_logs */
+            /** @description Local table: sales, orders, order_items, products, product_types, services, service_order_commands, calendar_commands or print_logs */
             table: string;
         };
         Order: {
@@ -1999,6 +2078,8 @@ export interface components {
             /** @description null when isDelivery is false */
             delivery: components["schemas"]["Delivery"];
             deliveryAddress: string | null;
+            /** @description The address in fields; null when it was sent only as text */
+            deliveryAddressDetails: components["schemas"]["AddressDetails"];
             id: string;
             isDelivery: boolean;
             items: components["schemas"]["OrderItem"][] | null;
@@ -2046,6 +2127,10 @@ export interface components {
              * @description Members matching the search, across all pages
              */
             total: number;
+        };
+        Places: {
+            country: string;
+            states: components["schemas"]["State"][] | null;
         };
         Preferences: {
             profiles: string[] | null;
@@ -2421,6 +2506,11 @@ export interface components {
             startDate?: string;
             startTime?: string;
         };
+        State: {
+            cities: string[] | null;
+            name: string;
+            value: string;
+        };
         StatusOutputBody: {
             /** @example ok */
             status: string;
@@ -2475,6 +2565,8 @@ export interface components {
         UpdateEstablishmentRequest: {
             addressCity?: string;
             addressComplement?: string;
+            /** @description ISO 3166-1 alpha-2; COUNTRY_INVALID otherwise */
+            addressCountry?: string;
             addressNeighborhood?: string;
             addressNumber?: string;
             addressState?: string;
@@ -2488,7 +2580,10 @@ export interface components {
         UpdateOrderRequest: {
             /** @description "" clears it */
             customerName?: string;
+            /** @description A text different from the stored one drops deliveryAddressDetails */
             deliveryAddress?: string;
+            /** @description Replaces the whole address; deliveryAddress is then written from it */
+            deliveryAddressDetails?: components["schemas"]["AddressBody"];
             /** @description Required: the updatedAt of the order the client saw, exactly as received (ORDER_VERSION_INVALID when missing) */
             expectedUpdatedAt?: string;
             isDelivery?: boolean;
@@ -6435,6 +6530,113 @@ export interface operations {
             };
             /** @description Gone */
             410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    listCountries: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CountriesBody"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getCountryPlaces: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Places"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
