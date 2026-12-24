@@ -19,9 +19,9 @@ test('opening the site root shows the public landing when signed out', async ({ 
   await mockV1Api(page, { role: null })
   await page.goto('/')
   await expect(page).toHaveURL('/')
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Gestão inteligente para')
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Pedidos, serviços e equipe no mesmo sistema')
   await page.getByRole('link', { name: 'Comece a usar' }).click()
-  await expect(page).toHaveURL(/\/login$/)
+  await expect(page).toHaveURL(/\/login\?tab=register$/)
   await expect(page.getByLabel('Email')).toBeVisible()
 })
 
@@ -29,7 +29,7 @@ test('opening the site root restores the session on the public landing', async (
   await mockV1Api(page, { role: 'OWNER' })
   await page.goto('/')
   await expect(page).toHaveURL('/')
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Gestão inteligente para')
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Pedidos, serviços e equipe no mesmo sistema')
   await expect(page.getByRole('banner').getByText('Victor Tozzo')).toBeVisible()
 })
 

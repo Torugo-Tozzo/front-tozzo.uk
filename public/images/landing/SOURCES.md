@@ -1,15 +1,9 @@
-# Fotos da landing
+# Imagens da landing
 
-Variantes responsivas `01-960.webp` (960×640) e `01-1440.webp` (1440×960), derivadas exclusivamente do `01.jpg` original, em 2026-10-18. Geradas com `node scripts/generate-landing-hero.mjs`, usando o Chromium do Playwright fixado no projeto, canvas com interpolação de alta qualidade e WebP 0,95. Os JPEGs originais não são sobrescritos; `01.jpg` continua como fallback. O script é opcional e não roda no build.
+Capturas do próprio painel, sem fotos de banco. Geradas com `bun run landing:shots`, que abre as telas reais sobre a massa canônica fictícia de `e2e/visual/data/canonical.ts`, com o estabelecimento "Casa Aurora" e a dona "Helena Prado", também fictícios. Nenhum dado de cliente aparece.
 
-Mesmas imagens e parâmetros das URLs da landing React, copiadas em 2026-10-17 para manter a CSP com `img-src self`, sem liberar outro host.
+- `hero-{light,dark}.webp`: tela de pedidos inteira, com o menu.
+- `<módulo>-{light,dark}.webp`: um cartão da tela, para telas a partir de 768 px.
+- `<módulo>-mobile-{light,dark}.webp`: o mesmo cartão no tamanho de celular.
 
-- `01.jpg`: https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?q=80&w=2070&auto=format&fit=crop
-- `02.jpg`: https://images.unsplash.com/photo-1577106263724-2c8e03bfe9cf?q=80&w=2070&auto=format&fit=crop
-- `03.jpg`: https://images.unsplash.com/photo-1470337458703-46ad1756a187?q=80&w=2069&auto=format&fit=crop
-- `04.jpg`: https://images.unsplash.com/photo-1559339352-11d035aa65de?q=80&w=1974&auto=format&fit=crop
-- `05.jpg`: https://images.unsplash.com/photo-1556740738-b6a63e27c4df?q=80&w=2070&auto=format&fit=crop
-- `06.jpg`: https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=2070&auto=format&fit=crop
-- `07.jpg`: https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?q=80&w=2070&auto=format&fit=crop
-- `08.jpg`: https://images.unsplash.com/photo-1516321318423-f06f85e504b3?q=80&w=2070&auto=format&fit=crop
-- `09.jpg`: https://images.unsplash.com/photo-1556742031-c6961e8560b0?q=80&w=2070&auto=format&fit=crop
+Rode de novo quando uma dessas telas mudar. O script não roda no build. Contra um build já servido, que é mais rápido: `VITE_API_URL=http://api.visual.test bun run build`, depois `bun run preview --port 5178` e `E2E_BASE_URL=http://localhost:5178 bun run landing:shots`.

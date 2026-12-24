@@ -8,7 +8,7 @@ export type CommonAccessibilityLeafIsString = Assert<
   IsString<typeof resources.en.common.accessibility.linkedin>
 >
 export type CommonLandingLeafIsString = Assert<
-  IsString<typeof resources.en.common.landing.features.kitchen.description>
+  IsString<typeof resources.en.common.landing.modules.KITCHEN>
 >
 export type NestedCommonResourceIsAccepted = Assert<
   { accessibility: { linkedin: string } } extends I18nResource ? true : false
