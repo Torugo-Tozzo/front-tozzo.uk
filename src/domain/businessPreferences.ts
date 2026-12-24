@@ -17,7 +17,6 @@ export function canAccessBusinessModule(role: string | undefined, module: Naviga
   if (role === 'COOK') return module === 'KITCHEN'
   if (role === 'DRIVER') return module === 'DELIVERIES'
   if (role !== 'OWNER' && role !== 'MANAGER' && role !== 'EMPLOYEE') return false
-  if (module === 'DEVICES') return role === 'OWNER' || role === 'MANAGER'
   if (module === 'REPORTS') return role !== 'EMPLOYEE'
   return true
 }

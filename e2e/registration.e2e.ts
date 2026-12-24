@@ -236,6 +236,22 @@ test('devices: the owner removes a device after confirming', async ({ page }) =>
   expect(calls).toEqual([{ method: 'DELETE', path: '/v1/devices/dev-003', body: null }])
 })
 
+test('devices: an employee opens it from the menu and only sets the paper width', async ({ page }) => {
+  await mockV1Api(page, { role: 'EMPLOYEE' })
+  const listed: string[] = []
+  page.on('request', (request) => { if (new URL(request.url()).pathname === '/v1/devices') listed.push(request.url()) })
+  await page.goto('/dashboard/settings')
+  await expect(main(page).getByRole('button', { name: /^Idioma atual/ })).toBeVisible()
+  await expect(main(page).getByRole('button', { name: /^Largura do papel/ })).toHaveCount(0)
+  await page.getByRole('link', { name: 'Dispositivos' }).click()
+  await main(page).getByRole('button', { name: /^Largura do papel/ }).click()
+  await page.getByRole('option', { name: '58mm' }).click()
+  await page.reload()
+  await expect(main(page).getByRole('button', { name: /^Largura do papel/ })).toContainText('58mm')
+  await expect(main(page).getByRole('table')).toHaveCount(0)
+  expect(listed).toEqual([])
+})
+
 test('settings: the owner saves the business profiles and the establishment information', async ({ page }) => {
   await mockV1Api(page, { role: 'OWNER' })
   const calls = await writes(page, ({ method, path, body }) => {
