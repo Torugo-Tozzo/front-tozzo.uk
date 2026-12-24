@@ -27,21 +27,37 @@ function PlanCard(props: {
   note?: string
   features: string[]
   current: boolean
-  /** Inverted header, like the tables and the active menu item. */
-  highlighted?: boolean
+  /**
+   * Each tier has its own frame, so no two look like a pair: dashed for Free,
+   * inverted header (like the tables and the active menu item) for Pago and a
+   * double line for Enterprise.
+   */
+  frame: "dashed" | "inverted" | "double"
   action?: JSX.Element
 }) {
   const { t } = useTranslation("common")
   return (
-    <Card class="flex flex-col overflow-hidden">
-      <CardHeader class={cn("border-b md:min-h-32", props.highlighted && "bg-foreground text-background")}>
+    <Card
+      class={cn(
+        "flex flex-col overflow-hidden",
+        props.frame === "dashed" && "border-dashed",
+        props.frame === "double" && "outline outline-1 outline-offset-2 outline-foreground",
+      )}
+    >
+      <CardHeader
+        class={cn(
+          "border-b md:min-h-32",
+          props.frame === "dashed" && "border-dashed",
+          props.frame === "inverted" && "bg-foreground text-background",
+        )}
+      >
         <div class="flex flex-wrap items-center justify-between gap-2">
           <CardTitle>{props.name}</CardTitle>
           <Show when={props.current}>
             <span class="rounded-full border border-current px-2 py-0.5 text-xs font-medium">{t("plans.currentPlan")}</span>
           </Show>
         </div>
-        <CardDescription class={cn(props.highlighted && "text-background")}>{props.description}</CardDescription>
+        <CardDescription class={cn(props.frame === "inverted" && "text-background")}>{props.description}</CardDescription>
       </CardHeader>
       <CardContent class="flex-1 pt-6">
         <p>
@@ -95,6 +111,7 @@ export function PricingCards(props: PricingCardsProps) {
 
       <div class="grid gap-6 md:grid-cols-3">
         <PlanCard
+          frame="dashed"
           name={tSettings("plan.tiers.FREE")}
           description={t("plans.freeDescription")}
           price={price(0)}
@@ -112,7 +129,7 @@ export function PricingCards(props: PricingCardsProps) {
           )}
         />
         <PlanCard
-          highlighted
+          frame="inverted"
           name={tSettings("plan.tiers.PAGO")}
           description={t("plans.paidDescription")}
           price={price(isAnnual() ? PLAN_PRICES.paidAnnualCents : PLAN_PRICES.paidMonthlyCents)}
@@ -132,6 +149,7 @@ export function PricingCards(props: PricingCardsProps) {
           )}
         />
         <PlanCard
+          frame="double"
           name={t("plans.enterpriseTitle")}
           description={t("plans.enterpriseDescription")}
           price={price(PLAN_PRICES.enterpriseMonthlyCents)}
@@ -143,7 +161,7 @@ export function PricingCards(props: PricingCardsProps) {
           ]}
           current={props.currentPlan === "ENTERPRISE"}
           action={(
-            <Button variant="outline" onClick={() => props.onSelectEnterprise()} disabled={props.loading || props.checkoutDisabled} class="w-full">
+            <Button onClick={() => props.onSelectEnterprise()} disabled={props.loading || props.checkoutDisabled} class="w-full">
               {props.loading ? t("processing") : t("plans.subscribeEnterprise")}
             </Button>
           )}
