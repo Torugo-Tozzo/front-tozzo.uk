@@ -24,6 +24,7 @@ const renderPage = () => renderDashboard('/dashboard/devices', () => <>
 describe('DevicesPage', () => {
   beforeEach(async () => {
     resetAuthMocks()
+    localStorage.clear()
     await i18n.changeLanguage('en')
   })
   afterEach(() => { vi.unstubAllGlobals() })
@@ -111,18 +112,35 @@ describe('DevicesPage', () => {
     expect(screen.getAllByText('Error loading devices.')).toHaveLength(1)
   })
 
-  it('redirects EMPLOYEE away and never fetches devices', async () => {
+  it('shows and persists the selected paper width', async () => {
+    localStorage.setItem('tozzo.printerWidth', '58mm')
+    setMockUser({ role: 'OWNER' })
+    mockApi(({ path }) => (path === '/v1/devices' ? json(200, [device()]) : undefined))
+    const user = userEvent.setup()
+    renderPage()
+    expect(screen.getByRole('heading', { name: 'Printing' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Paper width/ })).toHaveTextContent('58mm')
+    await user.click(screen.getByRole('button', { name: /^Paper width/ }))
+    await user.click(await screen.findByRole('option', { name: '110mm' }))
+    expect(localStorage.getItem('tozzo.printerWidth')).toBe('110mm')
+  })
+
+  it('gives EMPLOYEE only the printing settings and never fetches devices', async () => {
     setMockUser({ role: 'EMPLOYEE' })
     const api = mockApi(() => json(200, []))
     renderPage()
-    expect(await screen.findByText('Dashboard home')).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: /^Paper width/ })).toBeInTheDocument()
+    expect(screen.queryByRole('table')).toBeNull()
     expect(api.to('/v1/devices')).toHaveLength(0)
   })
 
-  it('redirects CUSTOMER away', async () => {
-    setMockUser({ role: 'CUSTOMER' })
-    mockApi(() => json(200, []))
-    renderPage()
-    expect(await screen.findByText('Dashboard home')).toBeInTheDocument()
+  it('redirects the roles without the module away', async () => {
+    for (const role of ['CUSTOMER', 'COOK', 'DRIVER'] as const) {
+      setMockUser({ role })
+      mockApi(() => json(200, []))
+      const { unmount } = renderPage()
+      expect(await screen.findByText('Dashboard home')).toBeInTheDocument()
+      unmount()
+    }
   })
 })

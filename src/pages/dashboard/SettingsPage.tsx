@@ -2,7 +2,7 @@ import { createEffect, createSignal, For, Show } from "solid-js"
 import { useNavigate } from "@solidjs/router"
 import { createMutation, createQuery, useQueryClient } from "@tanstack/solid-query"
 import { loadedData, onQueryError } from "@/api/query"
-import { Languages, Printer } from "lucide-solid"
+import { Languages } from "lucide-solid"
 import { toast } from "solid-sonner"
 
 import { apiErrorOf } from "@/api/errors"
@@ -26,7 +26,6 @@ import { PLAN_TIER_KEY } from "@/domain/categories"
 import { useErrorMessage } from "@/i18n/error-message"
 import { LOCALE_NATIVE_NAMES, normalizeLocale, SUPPORTED_LOCALES, type SupportedLocale } from "@/i18n/locale"
 import { useTranslation } from "@/i18n/solid"
-import { getStoredPaperWidth, PAPER_WIDTH_PRESETS, persistPaperWidth, type PaperWidthPreset } from "@/lib/printPreferences"
 
 type EstablishmentField = Exclude<keyof UpdateEstablishmentRequest, "logoKey">
 type EstablishmentForm = Record<EstablishmentField, string>
@@ -63,7 +62,6 @@ export default function SettingsPage() {
   const locale = () => normalizeLocale(language())
   const localeLabel = () => t(`locales.${locale()}` as never)
 
-  const [paperWidth, setPaperWidth] = createSignal<PaperWidthPreset>(getStoredPaperWidth())
   const isOwner = () => user()?.role === "OWNER"
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = createSignal(false)
   const [deletePassword, setDeletePassword] = createSignal("")
@@ -113,10 +111,6 @@ export default function SettingsPage() {
 
   const handleLocaleChange = (value: string | null) => {
     if (value) void i18n.changeLanguage(normalizeLocale(value))
-  }
-
-  const handlePaperWidthChange = (value: string | null) => {
-    if (value) setPaperWidth(persistPaperWidth(value))
   }
 
   const handleFieldChange = (field: EstablishmentField, value: string) => {
@@ -205,29 +199,6 @@ export default function SettingsPage() {
         >
           {t("localeIndicator", { locale: localeLabel() })}
         </p>
-      </div>
-
-      <div class="p-6 border rounded-lg bg-card space-y-3">
-        <h2 class="text-xl font-semibold flex items-center gap-2">
-          <Printer class="h-5 w-5" />
-          {t("printing")}
-        </h2>
-        <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <label for="paper-width-select" class="text-muted-foreground">
-            {t("paperWidth")}
-          </label>
-          <Select<string>
-            options={[...PAPER_WIDTH_PRESETS]}
-            value={paperWidth()}
-            onChange={handlePaperWidthChange}
-            itemComponent={(item) => <SelectItem item={item.item}>{item.item.rawValue === "a4" ? "A4" : item.item.rawValue}</SelectItem>}
-          >
-            <SelectTrigger id="paper-width-select" aria-label={t("paperWidth")} class="w-[180px]">
-              <SelectValue<string>>{() => paperWidth() === "a4" ? "A4" : paperWidth()}</SelectValue>
-            </SelectTrigger>
-            <SelectContent />
-          </Select>
-        </div>
       </div>
 
       <Show when={loadedData(establishment)}>

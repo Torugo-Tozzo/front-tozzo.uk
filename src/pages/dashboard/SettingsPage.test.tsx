@@ -47,12 +47,12 @@ describe('SettingsPage', () => {
   })
   afterEach(() => { vi.unstubAllGlobals() })
 
-  it('renders the page heading, locale picker, and printing section', () => {
+  it('renders the page heading and locale picker, without the printing section (it is on the devices page)', () => {
     mockApi(() => json(200, view()))
     renderSettings()
     expect(screen.getByRole('heading', { name: 'Configurações' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /^Idioma atual/ })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /^Largura do papel/ })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Largura do papel/ })).toBeNull()
   })
 
   it('toggles the theme when the mode button is clicked', async () => {
@@ -75,17 +75,6 @@ describe('SettingsPage', () => {
     expect(await screen.findByRole('heading', { name: 'Configuración' })).toBeInTheDocument()
     expect(screen.getByRole('status')).toHaveTextContent('Idioma: Español')
     expect(localStorage.getItem('tozzo.locale')).toBe('es')
-  })
-
-  it('shows and persists the selected paper width', async () => {
-    localStorage.setItem('tozzo.printerWidth', '58mm')
-    mockApi(() => json(200, view()))
-    const user = userEvent.setup()
-    renderSettings()
-    expect(screen.getByRole('button', { name: /^Largura do papel/ })).toHaveTextContent('58mm')
-    await user.click(screen.getByRole('button', { name: /^Largura do papel/ }))
-    await user.click(await screen.findByRole('option', { name: '110mm' }))
-    expect(localStorage.getItem('tozzo.printerWidth')).toBe('110mm')
   })
 
   it('shows free plan usage counters and the upgrade button to the owner', async () => {

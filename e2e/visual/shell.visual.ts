@@ -14,7 +14,6 @@ const SHELL_SCENARIOS: Record<string, { act?: (page: Page) => Promise<void> }> =
   orders: {},
   'cook-shell': {},
   'driver-shell': {},
-  'employee-shell': {},
   'mobile-menu': {
     act: async (page) => {
       await page.getByRole('button', { name: 'Abrir menu', exact: true }).click()

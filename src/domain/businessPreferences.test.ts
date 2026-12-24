@@ -68,6 +68,10 @@ describe('business module navigation', () => {
     expect(canAccessBusinessModule('DRIVER', 'KITCHEN')).toBe(false)
     expect(canAccessBusinessModule('DRIVER', 'DELIVERIES')).toBe(true)
     expect(canAccessBusinessModule('EMPLOYEE', 'REPORTS')).toBe(false)
+    // The printing settings are there; the list of devices stays with the OWNER and the MANAGER.
+    expect(canAccessBusinessModule('EMPLOYEE', 'DEVICES')).toBe(true)
+    expect(canAccessBusinessModule('COOK', 'DEVICES')).toBe(false)
+    expect(canAccessBusinessModule('DRIVER', 'DEVICES')).toBe(false)
     expect(canAccessBusinessModule('OWNER', 'REPORTS')).toBe(true)
     expect(canAccessBusinessModule('CUSTOMER', 'ORDERS')).toBe(false)
     expect(canAccessBusinessModule('UNKNOWN', 'SALES')).toBe(false)

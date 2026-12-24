@@ -6,6 +6,7 @@ import { prepare, settle, themeOf } from './support/stabilize'
 import { compareRegions, type Region, type RegionPair } from './support/compare-regions'
 import { mockV1Api, v1Overrides } from './support/mock-v1'
 import { SOLID_SCENARIOS } from './ported'
+import { SOLID_ADJUSTMENTS } from './support/solid-adjustments'
 
 // React scenarios whose Solid screen differs from the baseline on purpose, in
 // one known part. Everything else is compared region by region with the React
@@ -27,23 +28,71 @@ const box = async (page: Page, selector: string): Promise<Region> => {
   const rect = (await page.locator(selector).first().boundingBox())!
   return { x: Math.round(rect.x), y: Math.round(rect.y), width: Math.round(rect.width), height: Math.round(rect.height) }
 }
+const cardBox = async (page: Page, title: string): Promise<Region> => {
+  // includeHidden: an open dialog hides the page from the accessibility tree.
+  const card = page.locator('main div.bg-card').filter({ has: page.getByRole('heading', { name: title, exact: true, includeHidden: true }) })
+  const rect = (await card.boundingBox())!
+  return { x: Math.round(rect.x), y: Math.round(rect.y), width: Math.round(rect.width), height: Math.round(rect.height) }
+}
 const same = (region: Region): RegionPair['actual'] => region
 
+/** The React "Printing" card and the 24 px gap (space-y-6) under it: its label and select stack on a phone. */
+const printingCard = (page: Page) => (page.viewportSize()!.width < 640 ? 162 : 130) + 24
+
 /**
- * Settings without the Security (2FA) card, which the new app does not have
- * (user's decision, 2026-10-14). Above the data/privacy section the page is
- * the same; from there on it is the React page moved up by the card's height.
+ * Settings without two React cards: "Printing", now on the devices page
+ * (user's request, 2026-12-24), and Security (2FA), which the new app does not
+ * have (user's decision, 2026-10-14). The page is the same down to the language
+ * card; from the plan card on it is the React page moved up by the first card,
+ * and from the data/privacy section on, by both.
  */
-const withoutSecurityCard = async (page: Page, actualHeight: number, expectedHeight: number): Promise<RegionPair[]> => {
+const withoutPrintingAndSecurity = async (page: Page, actualHeight: number, expectedHeight: number): Promise<RegionPair[]> => {
   const width = page.viewportSize()!.width
   const privacy = await box(page, 'main div.border-t.pt-4')
   // The card took its height plus the 24 px gap (space-y-6) above the section.
   const cut = privacy.y - 24
+  const language = await cardBox(page, 'Idioma')
+  const top = language.y + language.height
+  const printing = printingCard(page)
   const removed = expectedHeight - actualHeight
-  expect(removed, 'the React page is taller by the Security card').toBeGreaterThan(100)
+  expect(removed, 'the React page is taller by the two cards').toBeGreaterThan(printing + 100)
   return [
-    { name: 'above-security', actual: same({ x: 0, y: 0, width, height: cut }), expected: same({ x: 0, y: 0, width, height: cut }) },
+    { name: 'above-printing', actual: same({ x: 0, y: 0, width, height: top }), expected: same({ x: 0, y: 0, width, height: top }) },
+    { name: 'printing-to-security', actual: { x: 0, y: top, width, height: cut - top }, expected: { x: 0, y: top + printing, width, height: cut - top } },
     { name: 'below-security', actual: { x: 0, y: cut, width, height: actualHeight - cut }, expected: { x: 0, y: cut + removed, width, height: actualHeight - cut } },
+  ]
+}
+
+/** The language menu: the page down to its card, and the open menu. What is below moved up (see above). */
+const languageMenu = async (page: Page): Promise<RegionPair[]> => {
+  const card = await cardBox(page, 'Idioma')
+  const menu = await box(page, '[role="listbox"]')
+  const above = { x: 0, y: 0, width: page.viewportSize()!.width, height: card.y + card.height }
+  return [
+    { name: 'above-printing', actual: same(above), expected: same(above) },
+    { name: 'menu', actual: same(menu), expected: same(menu) },
+  ]
+}
+
+/** EMPLOYEE has the "Devices" link (the printing settings are there): the links under it moved down by one. */
+const withDevicesLink = async (page: Page, actualHeight: number): Promise<RegionPair[]> => {
+  const width = page.viewportSize()!.width
+  const link = page.locator('aside').getByRole('link', { name: 'Dispositivos' })
+  if (!(await link.isVisible())) {
+    const whole = { x: 0, y: 0, width, height: actualHeight }
+    return [{ name: 'page', actual: same(whole), expected: same(whole) }]
+  }
+  const aside = await box(page, 'aside')
+  const devices = (await link.boundingBox())!
+  const settings = (await page.locator('aside').getByRole('link', { name: 'Configurações' }).boundingBox())!
+  const right = aside.x + aside.width
+  const above = { x: 0, y: 0, width: right, height: Math.round(devices.y) }
+  const beside = { x: right, y: 0, width: width - right, height: actualHeight }
+  const moved = { x: aside.x, y: Math.round(settings.y), width: aside.width, height: Math.round(settings.height) }
+  return [
+    { name: 'sidebar-above-devices', actual: same(above), expected: same(above) },
+    { name: 'settings-link', actual: moved, expected: { ...moved, y: Math.round(devices.y) } },
+    { name: 'beside-sidebar', actual: same(beside), expected: same(beside) },
   ]
 }
 
@@ -76,9 +125,11 @@ const ADJUSTED: Record<string, Adjusted> = {
       await expect(page.locator('[data-sonner-toast]')).toHaveCount(2)
     },
   },
-  settings: { regions: withoutSecurityCard },
-  'settings-free-plan': { regions: withoutSecurityCard },
-  'settings-delete-account': { regions: withoutSecurityCard },
+  settings: { regions: withoutPrintingAndSecurity },
+  'settings-free-plan': { regions: withoutPrintingAndSecurity },
+  'settings-delete-account': { regions: withoutPrintingAndSecurity },
+  'settings-language-menu': { ready: SOLID_ADJUSTMENTS['settings-language-menu'].act, regions: languageMenu, viewportOnly: true },
+  'employee-shell': { regions: withDevicesLink },
   // The React baseline was recorded on the dev server, where StrictMode runs
   // the load effect twice: two identical error toasts, stacked. The Solid
   // page shows one. The rest of the screen is compared; the toast area is not.
@@ -102,6 +153,8 @@ for (const [name, adjusted] of Object.entries(ADJUSTED)) {
     await settle(page)
     await (adjusted.ready ?? scenario.act)?.(page, size)
     await settle(page)
+    // As in routes.visual.ts: what the Solid app adds to a React screen is not compared.
+    await page.addStyleTag({ content: '[data-solid-only] { display: none !important; }' })
     expect(mock.unknown, 'API calls the mock does not answer').toEqual([])
 
     const actual = await page.screenshot({ fullPage: !adjusted.viewportOnly, animations: 'disabled', caret: 'hide', scale: 'css' })
