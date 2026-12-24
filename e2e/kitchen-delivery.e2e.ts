@@ -352,6 +352,19 @@ test('deliveries: a third-party driver is assigned, then removed', async ({ page
   ])
 })
 
+test('deliveries: a DRIVER opens the address in the maps app', async ({ page }) => {
+  await deliveryBackend(page, (orders) => orders, 'DRIVER')
+  await page.goto('/dashboard/deliveries')
+  const bruno = deliveryCard(page, 'Bruno Ferreira')
+  await expect(bruno).toBeVisible({ timeout: 20_000 })
+  await bruno.getByRole('button', { name: 'Navegar' }).click()
+
+  // An old order has only the text: the establishment's city completes it.
+  const destination = encodeURIComponent('Rua das Flores, 120 — Centro, São Paulo - SP, Brazil')
+  await expect(dialog(page).getByRole('link', { name: 'Google Maps' })).toHaveAttribute('href', `https://www.google.com/maps/dir/?api=1&destination=${destination}`)
+  await expect(dialog(page).getByRole('link', { name: 'Waze' })).toHaveAttribute('href', `https://waze.com/ul?q=${destination}&navigate=yes`)
+})
+
 test('deliveries: a DRIVER only starts, with no roster and no driver or finish buttons', async ({ page }) => {
   const calls = await deliveryBackend(page, (orders) => orders, 'DRIVER')
   await page.goto('/dashboard/deliveries')

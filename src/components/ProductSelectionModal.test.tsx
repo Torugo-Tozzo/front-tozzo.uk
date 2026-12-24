@@ -87,6 +87,69 @@ describe('ProductSelectionModal', () => {
     await waitFor(() => expect(onConfirm).toHaveBeenCalledWith('Mesa 3', [{ productId: 'product-1', quantity: 3, unitPriceCents: 2450 }], { isDelivery: false, deliveryAddress: null }))
   })
 
+  const item = { productId: 'p4', quantity: 1, name: 'Burger', unitPriceCents: 1200 }
+  const place = { city: 'São Paulo', state: 'SP', country: 'BR' }
+
+  it('starts a delivery with the place of the establishment and sends the address in fields', async () => {
+    catalogApi()
+    const warning = vi.spyOn(toast, 'warning').mockImplementation(() => '')
+    const user = userEvent.setup()
+    const { onConfirm } = renderModal({ allowDelivery: true, establishmentPlace: place, initialItems: [item] })
+    await user.click(await screen.findByLabelText('Delivery order'))
+    expect(screen.getByLabelText('City')).toHaveValue('São Paulo')
+    expect(screen.queryByRole('note')).toBeNull()
+
+    await user.type(screen.getByLabelText('Street'), 'Rua das Flores')
+    await user.click(screen.getByRole('button', { name: 'Confirm' }))
+    expect(warning).toHaveBeenCalledWith('Fill in the street, the number, the city and the country.')
+    expect(onConfirm).not.toHaveBeenCalled()
+    expect(screen.getByLabelText('Number')).toHaveFocus()
+
+    await user.type(screen.getByLabelText('Number'), '120')
+    // Another city, for a delivery out of town.
+    await user.clear(screen.getByLabelText('City'))
+    await user.type(screen.getByLabelText('City'), 'Osasco')
+    await user.type(screen.getByLabelText(/^Landmark/), 'blue gate')
+    await user.click(screen.getByRole('button', { name: 'Confirm' }))
+    await waitFor(() => expect(onConfirm).toHaveBeenCalledWith('', [{ productId: 'p4', quantity: 1, unitPriceCents: 1200 }], {
+      isDelivery: true, deliveryAddress: null,
+      deliveryAddressDetails: { street: 'Rua das Flores', number: '120', city: 'Osasco', state: 'SP', country: 'BR', reference: 'blue gate' },
+    }))
+  })
+
+  it('accepts an address without a number', async () => {
+    catalogApi()
+    const user = userEvent.setup()
+    const { onConfirm } = renderModal({ allowDelivery: true, establishmentPlace: place, initialItems: [item] })
+    await user.click(await screen.findByLabelText('Delivery order'))
+    await user.type(screen.getByLabelText('Street'), 'Estrada Velha')
+    await user.click(screen.getByLabelText('No number'))
+    expect(screen.getByLabelText('Number')).toBeDisabled()
+    await user.click(screen.getByRole('button', { name: 'Confirm' }))
+    await waitFor(() => expect(onConfirm).toHaveBeenCalledWith('', expect.anything(), expect.objectContaining({ deliveryAddressDetails: { street: 'Estrada Velha', city: 'São Paulo', state: 'SP', country: 'BR' } })))
+  })
+
+  it('says why the place is empty when the establishment has none', async () => {
+    catalogApi()
+    const user = userEvent.setup()
+    renderModal({ allowDelivery: true, establishmentPlace: { city: '', state: '', country: '' } })
+    await user.click(await screen.findByLabelText('Delivery order'))
+    expect(screen.getByRole('note')).toHaveTextContent('The establishment has no complete address yet.')
+  })
+
+  it('keeps the text of an old order until it is split into fields', async () => {
+    catalogApi()
+    const user = userEvent.setup()
+    const { onConfirm } = renderModal({ allowDelivery: true, isEditing: true, establishmentPlace: place, initialItems: [item], initialDelivery: { isDelivery: true, deliveryAddress: 'Rua Augusta, 300' } })
+    expect(await screen.findByLabelText('Delivery address')).toHaveValue('Rua Augusta, 300')
+    await user.click(screen.getByRole('button', { name: 'Confirm' }))
+    await waitFor(() => expect(onConfirm).toHaveBeenLastCalledWith('', expect.anything(), { isDelivery: true, deliveryAddress: 'Rua Augusta, 300' }))
+
+    await user.click(screen.getByRole('button', { name: 'Split into fields' }))
+    expect(screen.getByLabelText('Street')).toHaveValue('Rua Augusta, 300')
+    expect(screen.getByLabelText('City')).toHaveValue('São Paulo')
+  })
+
   it('asks for at least one item before confirming', async () => {
     catalogApi()
     const warning = vi.spyOn(toast, 'warning').mockImplementation(() => '')

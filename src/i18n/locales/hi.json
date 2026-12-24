@@ -447,6 +447,28 @@
     "hoursSaveError": "खुलने का समय सहेजा नहीं जा सका।"
   },
   "orders": {
+    "address": {
+      "country": "देश",
+      "chooseCountry": "देश चुनें",
+      "state": "राज्य / प्रांत",
+      "city": "शहर",
+      "zipCode": "पिन / पोस्टल कोड",
+      "zipCodeNotFound": "यह पिन कोड नहीं मिला। पता खुद लिखें।",
+      "street": "सड़क",
+      "number": "नंबर",
+      "noNumber": "नंबर नहीं है",
+      "neighborhood": "मोहल्ला",
+      "neighborhoodHint": "ज़रूरी नहीं, पर सही सड़क ढूँढने में मदद करता है।",
+      "complement": "पूरक पता",
+      "complementPlaceholder": "फ़्लैट, कमरा आदि",
+      "reference": "पहचान का स्थान",
+      "referencePlaceholder": "जैसे: दवा की दुकान के पास",
+      "optional": "वैकल्पिक",
+      "incomplete": "सड़क, नंबर, शहर और देश भरें।",
+      "incompletePlace": "प्रतिष्ठान का पता अभी अधूरा है। जब मालिक सेटिंग्स में शहर, राज्य और देश भर देंगे, तो वे यहाँ अपने-आप आ जाएँगे।",
+      "split": "अलग-अलग फ़ील्ड में बाँटें",
+      "placesSource": "स्थान:"
+    },
     "title": "ऑर्डर",
     "pageTitle": "ऑर्डर — {{establishment}}",
     "recent": "हाल के ऑर्डर",
@@ -476,6 +498,13 @@
     "empty": "कोई ऑर्डर नहीं मिला।"
   },
   "deliveries": {
+    "navigate": "रास्ता देखें",
+    "navigateTitle": "पता इसमें खोलें",
+    "mapsApp": {
+      "google": "Google Maps",
+      "waze": "Waze",
+      "apple": "Apple Maps"
+    },
     "pageTitle": "डिलीवरी — {{establishment}}",
     "establishmentFallback": "प्रतिष्ठान",
     "boardTitle": "डिलीवरी ऑर्डर",
@@ -928,8 +957,6 @@
       "addressNumber": "नंबर",
       "addressComplement": "पूरक पता",
       "addressNeighborhood": "पड़ोस",
-      "addressCity": "शहर",
-      "addressState": "राज्य",
       "cnpj": "कर पहचान संख्या (CNPJ)",
       "save": "जानकारी सहेजें",
       "saving": "सहेजा जा रहा है...",
@@ -1039,6 +1066,7 @@
     "employee": "कर्मचारी"
   },
   "errors": {
+    "deliveryAddressIncomplete": "डिलीवरी के पते में सड़क, शहर और सही देश ज़रूरी है।",
     "generic": "कुछ गलत हो गया।",
     "sessionExpired": "आपका सत्र समाप्त हो गया है।",
     "loadOrders": "ऑर्डर लोड करने में त्रुटि।",

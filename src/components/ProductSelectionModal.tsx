@@ -5,6 +5,8 @@ import { ChevronLeft, ChevronRight, Loader2, Minus, Plus, Trash2 } from "lucide-
 import { toast } from "solid-sonner"
 
 import { catalogKeys, listProducts, listProductTypes, type Product } from "@/api/catalog"
+import { AddressFields } from "@/components/address/AddressFields"
+import { NavigationLinks } from "@/components/address/NavigationLinks"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
@@ -19,6 +21,7 @@ import { formatCount, formatNumber } from "@/i18n/format"
 import { getCatalogLabel } from "@/i18n/labels"
 import { normalizeLocale } from "@/i18n/locale"
 import { useTranslation } from "@/i18n/solid"
+import { ADDRESS_LIMITS, addressBodyOf, addressFormOf, emptyAddress, missingAddressFields, navigationQuery, type AddressDetails, type AddressForm, type DeliveryInput, type Place, type RequiredAddressField } from "@/lib/address"
 import { createCursorPages, totalPagesOf } from "@/lib/cursor-pages"
 import { createDebounced } from "@/lib/min-loading"
 import { formatCents } from "@/lib/money"
@@ -42,12 +45,14 @@ export type ConfirmedItem = { id?: string; productId: string; quantity: number; 
 export interface ProductSelectionModalProps {
   isOpen: boolean
   onClose: () => void
-  onConfirm: (customerName: string, items: ConfirmedItem[], delivery?: { isDelivery: boolean; deliveryAddress: string | null }) => Promise<void>
+  onConfirm: (customerName: string, items: ConfirmedItem[], delivery?: DeliveryInput) => Promise<void>
   title: string
   description?: string
   initialClientName?: string
-  initialDelivery?: { isDelivery: boolean; deliveryAddress: string | null }
+  initialDelivery?: { isDelivery: boolean; deliveryAddress: string | null; deliveryAddressDetails?: AddressDetails | null }
   allowDelivery?: boolean
+  /** City, state and country of the establishment: a new address starts with them. */
+  establishmentPlace?: Place
   initialItems?: { id?: string; productId: string; quantity: number; unitPriceCents?: number; name?: string; status?: OrderItemStatus }[]
   isEditing?: boolean
   mergeSameProducts?: boolean
@@ -61,6 +66,7 @@ export interface ProductSelectionModalProps {
 }
 
 const PRODUCTS_PAGE_SIZE = 20
+const NO_PLACE: Place = { city: "", state: "", country: "" }
 
 /**
  * Picks products for an order, a sale or a quote (orders S4, services S5). It
@@ -89,7 +95,12 @@ export function ProductSelectionModal(props: ProductSelectionModalProps) {
   const [selectedItems, setSelectedItems] = createSignal<SelectedItem[]>([])
   const [clientName, setClientName] = createSignal("")
   const [isDelivery, setIsDelivery] = createSignal(false)
+  // An order from before the address had fields keeps its text until the user
+  // splits it; every other delivery is typed in the fields.
   const [deliveryAddress, setDeliveryAddress] = createSignal("")
+  const [textOnly, setTextOnly] = createSignal(false)
+  const [address, setAddress] = createSignal<AddressForm>(emptyAddress(NO_PLACE))
+  const [missingAddress, setMissingAddress] = createSignal<RequiredAddressField[]>([])
   const [paymentMethod, setPaymentMethod] = createSignal<PaymentMethod | null>(null)
   const [isLoading, setIsLoading] = createSignal(false)
   const [isClosingOrder, setIsClosingOrder] = createSignal(false)
@@ -111,7 +122,11 @@ export function ProductSelectionModal(props: ProductSelectionModalProps) {
     untrack(() => {
       setClientName(props.initialClientName ?? "")
       setIsDelivery(props.initialDelivery?.isDelivery ?? false)
+      const details = props.initialDelivery?.deliveryAddressDetails
       setDeliveryAddress(props.initialDelivery?.deliveryAddress ?? "")
+      setTextOnly(!details && !!props.initialDelivery?.deliveryAddress)
+      setAddress(details ? addressFormOf(details) : emptyAddress(props.establishmentPlace ?? NO_PLACE))
+      setMissingAddress([])
       // A reload keeps the catalog where the user left it.
       if (!reloaded) {
         setSearchTerm("")
@@ -131,6 +146,21 @@ export function ProductSelectionModal(props: ProductSelectionModalProps) {
         })))
     })
   }))
+
+  const splitAddress = () => {
+    // The old text goes to the street, to be cut into the other fields.
+    setAddress({ ...emptyAddress(props.establishmentPlace ?? NO_PLACE), street: deliveryAddress().slice(0, ADDRESS_LIMITS.street) })
+    setTextOnly(false)
+  }
+  const changeAddress = (patch: Partial<AddressForm>) => {
+    setAddress((current) => ({ ...current, ...patch }))
+    if (missingAddress().length) setMissingAddress(missingAddressFields(address()))
+  }
+  const deliveryInput = (): DeliveryInput => {
+    if (!isDelivery()) return { isDelivery: false, deliveryAddress: null }
+    if (textOnly()) return { isDelivery: true, deliveryAddress: deliveryAddress().trim() }
+    return { isDelivery: true, deliveryAddress: null, deliveryAddressDetails: addressBodyOf(address()) }
+  }
 
   const browsing = () => props.isOpen && !props.readOnly
 
@@ -204,16 +234,25 @@ export function ProductSelectionModal(props: ProductSelectionModalProps) {
       toast.warning(tErrors("products.selectItems", { nsSeparator: false }))
       return
     }
-    if (isDelivery() && !deliveryAddress().trim()) {
-      toast.warning(tOrders("deliveryAddressRequired"))
-      return
+    if (props.allowDelivery && isDelivery()) {
+      if (textOnly() && !deliveryAddress().trim()) {
+        toast.warning(tOrders("deliveryAddressRequired"))
+        return
+      }
+      const missing = textOnly() ? [] : missingAddressFields(address())
+      setMissingAddress(missing)
+      if (missing.length) {
+        toast.warning(tOrders("address.incomplete"))
+        document.getElementById(`delivery-${missing[0]}`)?.focus()
+        return
+      }
     }
 
     setIsLoading(true)
     try {
       const items = selectedItems().map(({ id, productId, quantity, unitPriceCents }) => ({ ...(id != null ? { id } : {}), productId, quantity, unitPriceCents }))
       if (props.allowDelivery) {
-        await props.onConfirm(clientName().trim(), items, { isDelivery: isDelivery(), deliveryAddress: isDelivery() ? deliveryAddress().trim() : null })
+        await props.onConfirm(clientName().trim(), items, deliveryInput())
       } else {
         await props.onConfirm(clientName().trim(), items)
       }
@@ -284,12 +323,29 @@ export function ProductSelectionModal(props: ProductSelectionModalProps) {
             <div class="space-y-2">
               <label class="flex items-center gap-2 text-sm"><input type="checkbox" checked={isDelivery()} onChange={(event) => setIsDelivery(event.currentTarget.checked)} />{tOrders("isDelivery")}</label>
               <Show when={isDelivery()}>
-                <div class="space-y-1"><Label for="delivery-address">{tOrders("deliveryAddress")}</Label><Input id="delivery-address" value={deliveryAddress()} onInput={(event) => setDeliveryAddress(event.currentTarget.value)} maxLength={500} /></div>
+                <Show
+                  when={textOnly()}
+                  fallback={
+                    <AddressFields
+                      value={address()}
+                      onChange={changeAddress}
+                      missing={missingAddress()}
+                      incompletePlace={!props.establishmentPlace?.city || !props.establishmentPlace.country}
+                    />
+                  }
+                >
+                  <div class="space-y-1">
+                    <Label for="delivery-address">{tOrders("deliveryAddress")}</Label>
+                    <Input id="delivery-address" value={deliveryAddress()} onInput={(event) => setDeliveryAddress(event.currentTarget.value)} maxLength={500} />
+                    <Button type="button" variant="link" size="sm" class="px-0" onClick={splitAddress}>{tOrders("address.split")}</Button>
+                  </div>
+                </Show>
               </Show>
             </div>
           </Show>
           <Show when={props.allowDelivery && props.readOnly && isDelivery()}>
             <div class="space-y-1"><Label>{tOrders("deliveryAddress")}</Label><p class="break-words text-sm">{deliveryAddress()}</p></div>
+            <NavigationLinks query={navigationQuery({ deliveryAddress: deliveryAddress(), deliveryAddressDetails: props.initialDelivery?.deliveryAddressDetails }, props.establishmentPlace ?? NO_PLACE)} />
           </Show>
 
           <div class={`grid ${props.readOnly ? "grid-cols-1" : "md:grid-cols-2"} gap-6`}>

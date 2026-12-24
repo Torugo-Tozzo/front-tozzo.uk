@@ -60,6 +60,7 @@ type ErrorKey =
   | "orderDelivering"
   | "deliveryNotStarted"
   | "orderChanged"
+  | "deliveryAddressIncomplete"
 export type ErrorTranslation =
   | {
       namespace: "auth"
@@ -169,6 +170,8 @@ const errorKeyByContext: Partial<Record<ErrorContext, Record<string, ErrorTransl
     // The PUT carries expectedUpdatedAt: the order changed since the editor read it.
     ORDER_CONFLICT: { namespace: "errors", key: "orderChanged" },
     ORDER_VERSION_INVALID: { namespace: "errors", key: "saveOrder" },
+    DELIVERY_ADDRESS_INCOMPLETE: { namespace: "errors", key: "deliveryAddressIncomplete" },
+    COUNTRY_INVALID: { namespace: "errors", key: "deliveryAddressIncomplete" },
   },
   deleteOrder: {
     ORDER_NOT_FOUND: { namespace: "errors", key: "deleteOrder" },

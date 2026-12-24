@@ -1,7 +1,7 @@
 import { createEffect, createMemo, createSignal, createUniqueId, For, Match, on, Show, Switch } from "solid-js"
 import { createQuery, useQueryClient } from "@tanstack/solid-query"
 import { createDraggable, createDroppable, DragDropProvider, DragDropSensors, useDragDropContext, type DragEvent } from "@thisbeyond/solid-dnd"
-import { Bike, Check, ChevronLeft, ChevronRight, Eye, GripVertical, LockKeyhole, Pencil, Plus, RotateCcw, UserRound } from "lucide-solid"
+import { Bike, Check, ChevronLeft, ChevronRight, Eye, GripVertical, LockKeyhole, Navigation, Pencil, Plus, RotateCcw, UserRound } from "lucide-solid"
 
 import { deliveryAction, deliveryKeys, listDeliveryBoard, type BoardDriver, type DeliveryAction, type DeliveryOrder, type DeliveryStage } from "@/api/delivery"
 import { apiErrorOf } from "@/api/errors"
@@ -9,6 +9,7 @@ import { kitchenKeys } from "@/api/kitchen"
 import { closeOrder, orderKeys, saleKeys, type PaymentMethod } from "@/api/orders"
 import { loadedData } from "@/api/query"
 import { ProductSelectionModal } from "@/components/ProductSelectionModal"
+import { NavigationLinks } from "@/components/address/NavigationLinks"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -16,7 +17,9 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { useAuth } from "@/contexts/AuthContext"
 import { formatDateTime, formatNumber } from "@/i18n/format"
+import { normalizeLocale } from "@/i18n/locale"
 import { useTranslation } from "@/i18n/solid"
+import { defaultPlace, navigationQuery } from "@/lib/address"
 import { closestCenterAmong, createDragCancel, createKeyboardMove, pointerWithinAmong, type DropResult } from "@/lib/board-dnd"
 import { formatCents } from "@/lib/money"
 import { cn } from "@/lib/utils"
@@ -27,7 +30,7 @@ const ORDERS_PER_COLUMN_PAGE = 10
 const REFRESH_MS = 15_000
 const PAYMENT_METHODS: readonly PaymentMethod[] = ["CASH", "PIX", "CREDIT_CARD", "DEBIT_CARD", "ON_ACCOUNT"]
 
-type DialogKind = "assign" | "finish" | "details" | "confirmReady"
+type DialogKind = "assign" | "finish" | "details" | "confirmReady" | "navigate"
 type Keyboard = ReturnType<typeof createKeyboardMove<DeliveryStage>>
 
 const stageOf = (order: DeliveryOrder): DeliveryStage => order.delivery?.stage ?? "WAITING"
@@ -97,6 +100,7 @@ function OrderCard(props: {
   onMove: (order: DeliveryOrder, stage: DeliveryStage) => DropResult
   onClose: (order: DeliveryOrder) => void
   onDetails: (order: DeliveryOrder) => void
+  onNavigate: (order: DeliveryOrder) => void
 }) {
   const { t, language } = useTranslation("deliveries")
   const [dnd] = useDragDropContext()!
@@ -148,6 +152,11 @@ function OrderCard(props: {
           <GripVertical class="h-4 w-4" />
         </span>
         <div class="min-w-0"><h3 class="font-semibold">{props.order.customerName || t("orderFallback", { id: props.order.id.slice(0, 6) })}</h3><p class="break-words text-sm">{props.order.deliveryAddress}</p></div>
+        <Show when={props.order.deliveryAddress}>
+          <Button size="sm" variant="outline" class="ml-auto shrink-0 px-2 sm:px-3" aria-label={t("navigate")} on:pointerdown={(event) => event.stopPropagation()} onClick={() => props.onNavigate(props.order)}>
+            <Navigation class="h-4 w-4 sm:mr-1" /><span class="hidden sm:inline">{t("navigate")}</span>
+          </Button>
+        </Show>
       </div>
       <p class="mt-2 text-xs text-muted-foreground">{formatDateTime(props.order.openedAt, language())} · {formatCents(props.order.totalCents, language())}</p>
       <p class="mt-1 text-sm">{t("driver")}: {driverName(props.order) || t("notInformed")}{driverPhone(props.order) ? ` · ${driverPhone(props.order)}` : ""}</p>
@@ -201,6 +210,7 @@ function Column(props: {
   onMove: (order: DeliveryOrder, stage: DeliveryStage) => DropResult
   onClose: (order: DeliveryOrder) => void
   onDetails: (order: DeliveryOrder) => void
+  onNavigate: (order: DeliveryOrder) => void
 }) {
   const { t, language } = useTranslation("deliveries")
   const { t: tCommon } = useTranslation("common")
@@ -217,7 +227,7 @@ function Column(props: {
       <h2 class="mb-3 font-semibold">{t(`stages.${props.stage}`)} <span class="text-muted-foreground">({formatNumber(props.orders.length, language())})</span></h2>
       <div class="flex-1 space-y-3">
         <For each={visible()}>
-          {(order) => <OrderCard order={order} canManage={props.canManage} describedBy={props.describedBy} keyboard={props.keyboard} onAssign={props.onAssign} onMove={props.onMove} onClose={props.onClose} onDetails={props.onDetails} />}
+          {(order) => <OrderCard order={order} canManage={props.canManage} describedBy={props.describedBy} keyboard={props.keyboard} onAssign={props.onAssign} onMove={props.onMove} onClose={props.onClose} onDetails={props.onDetails} onNavigate={props.onNavigate} />}
         </For>
       </div>
       <div class="mt-auto flex items-center justify-between gap-2 border-t border-dashed pt-3">
@@ -242,8 +252,9 @@ const MESSAGE_BY_CODE: Record<string, string> = {
 /** The delivery board (React DeliveriesPage): waiting and delivering orders, drivers, assign, start, wait and finish. */
 export default function DeliveriesPage() {
   const { user } = useAuth()
-  const { t } = useTranslation("deliveries")
+  const { t, language } = useTranslation("deliveries")
   const { t: tCommon } = useTranslation("common")
+  const establishmentPlace = () => defaultPlace(user()?.establishment, normalizeLocale(language()))
   const queryClient = useQueryClient()
   const canManage = () => user()?.role !== "DRIVER"
   const describedBy = `deliveries-dnd-${createUniqueId()}`
@@ -447,6 +458,7 @@ export default function DeliveriesPage() {
                         onAssign={openAssign}
                         onMove={move}
                         onDetails={(order) => openDialog(order, "details")}
+                        onNavigate={(order) => openDialog(order, "navigate")}
                         onClose={(order) => { setPaymentMethod(""); openDialog(order, "finish") }}
                       />
                     )}
@@ -531,6 +543,16 @@ export default function DeliveriesPage() {
             </DialogContent>
           </Dialog>
 
+          <Dialog open={dialog() === "navigate"} onOpenChange={closeDialog}>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>{t("navigateTitle")}</DialogTitle>
+                <DialogDescription>{selected()?.deliveryAddress}</DialogDescription>
+              </DialogHeader>
+              <Show when={selected()}>{(order) => <NavigationLinks query={navigationQuery(order(), establishmentPlace())} />}</Show>
+            </DialogContent>
+          </Dialog>
+
           <Dialog open={dialog() === "finish"} onOpenChange={closeDialog}>
             <DialogContent>
               <DialogHeader>
@@ -557,7 +579,8 @@ export default function DeliveriesPage() {
             title={t("detailsTitle")}
             description={t("detailsDescription")}
             initialClientName={selected()?.customerName ?? ""}
-            initialDelivery={{ isDelivery: true, deliveryAddress: selected()?.deliveryAddress ?? null }}
+            initialDelivery={{ isDelivery: true, deliveryAddress: selected()?.deliveryAddress ?? null, deliveryAddressDetails: selected()?.deliveryAddressDetails }}
+            establishmentPlace={establishmentPlace()}
             initialItems={detailItems()}
           />
         </section>

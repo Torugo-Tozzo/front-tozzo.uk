@@ -447,6 +447,28 @@
     "hoursSaveError": "Não foi possível salvar o funcionamento."
   },
   "orders": {
+    "address": {
+      "country": "País",
+      "chooseCountry": "Escolha o país",
+      "state": "Estado / província",
+      "city": "Cidade",
+      "zipCode": "CEP / código postal",
+      "zipCodeNotFound": "Não achamos esse CEP. Preencha o endereço à mão.",
+      "street": "Rua",
+      "number": "Número",
+      "noNumber": "Sem número",
+      "neighborhood": "Bairro",
+      "neighborhoodHint": "Não é obrigatório, mas ajuda a achar a rua certa.",
+      "complement": "Complemento",
+      "complementPlaceholder": "Apto, sala, etc.",
+      "reference": "Ponto de referência",
+      "referencePlaceholder": "Ex.: ao lado da farmácia",
+      "optional": "opcional",
+      "incomplete": "Preencha a rua, o número, a cidade e o país.",
+      "incompletePlace": "O estabelecimento ainda não tem o endereço completo. Quando o dono preencher cidade, estado e país nas Configurações, eles já vêm prontos aqui.",
+      "split": "Separar em campos",
+      "placesSource": "Lugares:"
+    },
     "title": "Pedidos",
     "pageTitle": "Pedidos — {{establishment}}",
     "recent": "Pedidos recentes",
@@ -476,6 +498,13 @@
     "empty": "Nenhum pedido encontrado."
   },
   "deliveries": {
+    "navigate": "Navegar",
+    "navigateTitle": "Abrir o endereço no",
+    "mapsApp": {
+      "google": "Google Maps",
+      "waze": "Waze",
+      "apple": "Apple Maps"
+    },
     "pageTitle": "Entregas — {{establishment}}",
     "establishmentFallback": "Estabelecimento",
     "boardTitle": "Pedidos para entrega",
@@ -928,8 +957,6 @@
       "addressNumber": "Número",
       "addressComplement": "Complemento",
       "addressNeighborhood": "Bairro",
-      "addressCity": "Cidade",
-      "addressState": "Estado (UF)",
       "cnpj": "CNPJ",
       "save": "Salvar informações",
       "saving": "Salvando...",
@@ -1039,6 +1066,7 @@
     "employee": "Funcionário"
   },
   "errors": {
+    "deliveryAddressIncomplete": "O endereço de entrega precisa de rua, cidade e um país válido.",
     "generic": "Algo deu errado.",
     "sessionExpired": "Sua sessão expirou.",
     "loadOrders": "Erro ao carregar pedidos.",

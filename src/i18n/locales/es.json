@@ -447,6 +447,28 @@
     "hoursSaveError": "No se pudo guardar el horario de apertura."
   },
   "orders": {
+    "address": {
+      "country": "País",
+      "chooseCountry": "Elige el país",
+      "state": "Estado / provincia",
+      "city": "Ciudad",
+      "zipCode": "Código postal",
+      "zipCodeNotFound": "No encontramos este código postal. Escribe la dirección a mano.",
+      "street": "Calle",
+      "number": "Número",
+      "noNumber": "Sin número",
+      "neighborhood": "Barrio",
+      "neighborhoodHint": "No es obligatorio, pero ayuda a encontrar la calle correcta.",
+      "complement": "Complemento",
+      "complementPlaceholder": "Apto., oficina, etc.",
+      "reference": "Punto de referencia",
+      "referencePlaceholder": "Ej.: al lado de la farmacia",
+      "optional": "opcional",
+      "incomplete": "Completa la calle, el número, la ciudad y el país.",
+      "incompletePlace": "El establecimiento aún no tiene la dirección completa. Cuando el dueño complete la ciudad, el estado y el país en Configuración, aparecerán aquí.",
+      "split": "Separar en campos",
+      "placesSource": "Lugares:"
+    },
     "title": "Pedidos",
     "pageTitle": "Pedidos — {{establishment}}",
     "recent": "Pedidos recientes",
@@ -476,6 +498,13 @@
     "empty": "No se encontraron pedidos."
   },
   "deliveries": {
+    "navigate": "Navegar",
+    "navigateTitle": "Abrir la dirección en",
+    "mapsApp": {
+      "google": "Google Maps",
+      "waze": "Waze",
+      "apple": "Apple Maps"
+    },
     "pageTitle": "Entregas — {{establishment}}",
     "establishmentFallback": "Establecimiento",
     "boardTitle": "Pedidos a domicilio",
@@ -928,8 +957,6 @@
       "addressNumber": "Número",
       "addressComplement": "Complemento",
       "addressNeighborhood": "Barrio",
-      "addressCity": "Ciudad",
-      "addressState": "Estado",
       "cnpj": "Identificación fiscal (CNPJ)",
       "save": "Guardar información",
       "saving": "Guardando...",
@@ -1039,6 +1066,7 @@
     "employee": "Empleado"
   },
   "errors": {
+    "deliveryAddressIncomplete": "La dirección de entrega necesita calle, ciudad y un país válido.",
     "generic": "Algo salió mal.",
     "sessionExpired": "Tu sesión ha expirado.",
     "loadOrders": "Error al cargar los pedidos.",

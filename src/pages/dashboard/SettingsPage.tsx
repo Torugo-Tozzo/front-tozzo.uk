@@ -1,4 +1,4 @@
-import { createEffect, createSignal, For, Show } from "solid-js"
+import { createEffect, createSignal, For, Show, untrack } from "solid-js"
 import { useNavigate } from "@solidjs/router"
 import { createMutation, createQuery, useQueryClient } from "@tanstack/solid-query"
 import { loadedData, onQueryError } from "@/api/query"
@@ -15,6 +15,8 @@ import {
   type EstablishmentView,
   type UpdateEstablishmentRequest,
 } from "@/api/establishment"
+import { createCepLookup, knownParts } from "@/components/address/createCepLookup"
+import { PlaceFields } from "@/components/address/PlaceFields"
 import { BusinessPreferencesPanel } from "@/components/dashboard/BusinessPreferencesPanel"
 import { ModeToggle } from "@/components/mode-toggle"
 import { Button } from "@/components/ui/button"
@@ -26,11 +28,13 @@ import { PLAN_TIER_KEY } from "@/domain/categories"
 import { useErrorMessage } from "@/i18n/error-message"
 import { LOCALE_NATIVE_NAMES, normalizeLocale, SUPPORTED_LOCALES, type SupportedLocale } from "@/i18n/locale"
 import { useTranslation } from "@/i18n/solid"
+import { defaultPlace, type Place } from "@/lib/address"
 
 type EstablishmentField = Exclude<keyof UpdateEstablishmentRequest, "logoKey">
 type EstablishmentForm = Record<EstablishmentField, string>
 
-function formFrom(view: EstablishmentView): EstablishmentForm {
+function formFrom(view: EstablishmentView, locale: string): EstablishmentForm {
+  const place = defaultPlace(view.address, locale)
   return {
     tradeName: view.tradeName,
     phone: view.phone ?? "",
@@ -39,15 +43,17 @@ function formFrom(view: EstablishmentView): EstablishmentForm {
     addressNumber: view.address.number ?? "",
     addressComplement: view.address.complement ?? "",
     addressNeighborhood: view.address.neighborhood ?? "",
-    addressCity: view.address.city ?? "",
-    addressState: view.address.state ?? "",
+    addressCity: place.city,
+    addressState: place.state,
+    addressCountry: place.country,
     cnpj: view.cnpj ?? "",
   }
 }
 
+// addressCountry stands for the country, state and city, which PlaceFields draws.
 const ESTABLISHMENT_FIELDS: EstablishmentField[] = [
   "tradeName", "phone", "zipCode", "addressStreet", "addressNumber",
-  "addressComplement", "addressNeighborhood", "addressCity", "addressState", "cnpj",
+  "addressComplement", "addressNeighborhood", "addressCountry", "cnpj",
 ]
 
 // The /v1 answers 401 INVALID_PASSWORD (or 403 REAUTH_REQUIRED) when the password does not confirm the deletion.
@@ -58,6 +64,7 @@ export default function SettingsPage() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const { t, i18n, language } = useTranslation("settings")
+  const { t: tOrders } = useTranslation("orders")
   const localizedError = useErrorMessage()
   const locale = () => normalizeLocale(language())
   const localeLabel = () => t(`locales.${locale()}` as never)
@@ -75,7 +82,7 @@ export default function SettingsPage() {
   }))
   createEffect(() => {
     const view = loadedData(establishment)
-    if (view) setForm(formFrom(view))
+    if (view) setForm(formFrom(view, untrack(locale)))
   })
   onQueryError(establishment, (error) => console.error("Error fetching establishment info", error))
 
@@ -115,6 +122,22 @@ export default function SettingsPage() {
 
   const handleFieldChange = (field: EstablishmentField, value: string) => {
     setForm((current) => current ? { ...current, [field]: value } : current)
+  }
+
+  const cep = createCepLookup((address) => {
+    const known = knownParts(address)
+    setForm((current) => current ? {
+      ...current,
+      addressStreet: known.street ?? current.addressStreet,
+      addressNeighborhood: known.neighborhood ?? current.addressNeighborhood,
+      addressCity: known.city ?? current.addressCity,
+      addressState: known.state ?? current.addressState,
+    } : current)
+  })
+  const handlePlaceChange = (patch: Partial<Place>) => {
+    if (patch.country !== undefined) handleFieldChange("addressCountry", patch.country)
+    if (patch.state !== undefined) handleFieldChange("addressState", patch.state)
+    if (patch.city !== undefined) handleFieldChange("addressCity", patch.city)
   }
 
   const handleSaveEstablishmentInfo = () => {
@@ -226,17 +249,33 @@ export default function SettingsPage() {
             <div class="grid gap-4 sm:grid-cols-2">
               <For each={ESTABLISHMENT_FIELDS}>
                 {(field) => (
-                  <div class="space-y-2">
-                    <label for={`establishment-${field}`} class="text-sm text-muted-foreground">{fieldLabel(field)}</label>
-                    <Input
-                      id={`establishment-${field}`}
-                      value={values()[field]}
-                      maxLength={field === "addressState" ? 2 : undefined}
-                      placeholder={field === "addressComplement" ? t("establishmentInfo.addressComplementPlaceholder") : undefined}
-                      onInput={(event) => handleFieldChange(field, event.currentTarget.value)}
-                      disabled={saveInfo.isPending}
-                    />
-                  </div>
+                  <Show
+                    when={field !== "addressCountry"}
+                    fallback={
+                      <PlaceFields
+                        ids={{ country: "establishment-addressCountry", state: "establishment-addressState", city: "establishment-addressCity" }}
+                        value={{ country: values().addressCountry, state: values().addressState, city: values().addressCity }}
+                        onChange={handlePlaceChange}
+                        labelClass="text-sm text-muted-foreground"
+                        disabled={saveInfo.isPending}
+                      />
+                    }
+                  >
+                    <div class="space-y-2">
+                      <label for={`establishment-${field}`} class="text-sm text-muted-foreground">{fieldLabel(field)}</label>
+                      <Input
+                        id={`establishment-${field}`}
+                        value={values()[field]}
+                        placeholder={field === "addressComplement" ? t("establishmentInfo.addressComplementPlaceholder") : undefined}
+                        onInput={(event) => {
+                          handleFieldChange(field, event.currentTarget.value)
+                          if (field === "zipCode") void cep.lookup(event.currentTarget.value, values().addressCountry)
+                        }}
+                        disabled={saveInfo.isPending}
+                      />
+                      <Show when={field === "zipCode" && cep.missed()}><p role="status" class="text-xs text-muted-foreground">{tOrders("address.zipCodeNotFound")}</p></Show>
+                    </div>
+                  </Show>
                 )}
               </For>
             </div>

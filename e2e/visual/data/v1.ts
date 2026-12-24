@@ -47,12 +47,13 @@ export function toV1(data: CanonicalDataset = defaultDataset, options: V1Options
     establishment: {
       id: est.id, tradeName: est.tradeName, status: est.status, plan: est.plan, category: est.category,
       businessProfiles: est.businessProfiles, visibleModules: est.visibleModules, preferencesRevision: est.preferencesRevision,
+      city: 'São Paulo', state: 'SP', country: 'BR',
     },
   })
   const establishmentView = () => ({
     id: est.id, tradeName: est.tradeName, status: est.status, plan: est.plan, isLifetime: false,
     subscriptionExpiresAt: '2026-11-01T03:00:00.000Z', category: est.category, cnpj: '12.345.678/0001-90', phone: est.phone, logoUrl: null,
-    address: { street: 'Av. Paulista', number: '1000', complement: 'Loja 2', neighborhood: 'Bela Vista', city: 'São Paulo', state: 'SP', zipCode: '01310-100' },
+    address: { street: 'Av. Paulista', number: '1000', complement: 'Loja 2', neighborhood: 'Bela Vista', city: 'São Paulo', state: 'SP', country: 'BR', zipCode: '01310-100' },
     extraDevices: est.extraDevices, createdAt: est.createdAt,
     // The plan limits of the API (internal/plan): FREE counts prints and reports.
     limits: est.plan === 'FREE'
@@ -76,6 +77,7 @@ export function toV1(data: CanonicalDataset = defaultDataset, options: V1Options
       status: value.status,
       isDelivery: value.isDelivery,
       deliveryAddress: value.deliveryAddress,
+      deliveryAddressDetails: null,
       delivery: value.isDelivery
         ? {
             stage: value.deliveryStartedAt ? 'DELIVERING' : 'WAITING',
@@ -168,6 +170,11 @@ export function toV1(data: CanonicalDataset = defaultDataset, options: V1Options
     }
 
     if (path === '/v1/me') return json(meBody())
+    if (path === '/v1/places/countries') return json({ items: ['BR', 'PT', 'US'] })
+    if (path.startsWith('/v1/places/countries/')) {
+      const country = path.slice('/v1/places/countries/'.length)
+      return json({ country, states: country === 'BR' ? [{ value: 'RJ', name: 'Rio de Janeiro', cities: ['Niterói', 'Rio de Janeiro'] }, { value: 'SP', name: 'São Paulo', cities: ['Osasco', 'São Paulo'] }] : [] })
+    }
     if (path === '/v1/establishment') return json(establishmentView())
     if (path === '/v1/establishment/preferences') return json({ profiles: est.businessProfiles, visibleModules: est.visibleModules, revision: est.preferencesRevision })
 
