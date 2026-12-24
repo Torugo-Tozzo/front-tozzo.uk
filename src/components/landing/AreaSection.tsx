@@ -2,6 +2,7 @@ import { createSignal, For, Show } from "solid-js"
 import type { Wrench } from "lucide-solid"
 
 import { cn } from "@/lib/utils"
+import { revealChildren } from "@/lib/reveal"
 import { useTranslation } from "@/i18n/solid"
 import { ModuleShot } from "./ModuleShot"
 
@@ -27,7 +28,7 @@ export function AreaSection(props: { id: string; area: AreaName; modules: AreaMo
 
   return (
     <section id={props.id} aria-labelledby={`${props.id}-title`} class={cn("scroll-mt-16 border-t py-16 md:py-20", props.class)}>
-      <div class="container mx-auto px-4">
+      <div ref={revealChildren} class="container mx-auto px-4">
         <div class="max-w-2xl">
           <h2 id={`${props.id}-title`} class="text-3xl font-bold tracking-tight">{t(`landing.areas.${props.area}.title`)}</h2>
           <p class="mt-3 text-lg text-muted-foreground">{t(`landing.areas.${props.area}.description`)}</p>

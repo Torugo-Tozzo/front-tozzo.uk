@@ -30,6 +30,7 @@ import { PricingCards } from "@/components/PricingCards"
 import { useAuth } from "@/contexts/AuthContext"
 import { useTranslation } from "@/i18n/solid"
 import { formatCents } from "@/lib/money"
+import { revealChildren } from "@/lib/reveal"
 
 const SERVICE: AreaModule[] = [
   { id: "ORDERS", shot: "orders", icon: ClipboardList },
@@ -115,12 +116,12 @@ export default function LandingPage() {
       </section>
 
       <section aria-labelledby="profiles-title" class="border-t bg-muted/40 py-16 md:py-20">
-        <div class="container mx-auto px-4">
+        <div ref={revealChildren} class="container mx-auto px-4">
           <div class="max-w-2xl">
             <h2 id="profiles-title" class="text-3xl font-bold tracking-tight">{t("landing.profiles.title")}</h2>
             <p class="mt-3 text-lg text-muted-foreground">{t("landing.profiles.description")}</p>
           </div>
-          <div class="mt-8 grid gap-6 md:grid-cols-3">
+          <div ref={revealChildren} class="mt-8 grid gap-6 md:grid-cols-3">
             <For each={PROFILES}>
               {(profile) => {
                 const Icon = profile.icon
@@ -156,7 +157,7 @@ export default function LandingPage() {
       <AreaSection id="management" area="management" modules={MANAGEMENT} class="bg-muted/40" />
 
       <section aria-labelledby="app-title" class="border-t py-16 md:py-20">
-        <div class="container mx-auto grid items-center gap-10 px-4 lg:grid-cols-2">
+        <div ref={revealChildren} class="container mx-auto grid items-center gap-10 px-4 lg:grid-cols-2">
           <div>
             <h2 id="app-title" class="text-3xl font-bold tracking-tight">{t("landing.app.title")}</h2>
             <p class="mt-3 text-lg text-muted-foreground">{t("landing.app.description")}</p>
@@ -200,7 +201,7 @@ export default function LandingPage() {
       </section>
 
       <section id="pricing" aria-labelledby="pricing-title" class="scroll-mt-16 border-t bg-muted/40 py-16 md:py-20">
-        <div class="container mx-auto px-4">
+        <div ref={revealChildren} class="container mx-auto px-4">
           <div class="max-w-2xl">
             <h2 id="pricing-title" class="text-3xl font-bold tracking-tight">{t("plans.title")}</h2>
             <p class="mt-3 text-lg text-muted-foreground">{t("plans.description")}</p>
@@ -217,7 +218,7 @@ export default function LandingPage() {
       </section>
 
       <section id="faq" aria-labelledby="faq-title" class="scroll-mt-16 border-t py-16 md:py-20">
-        <div class="container mx-auto grid gap-8 px-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <div ref={revealChildren} class="container mx-auto grid gap-8 px-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
           <h2 id="faq-title" class="text-3xl font-bold tracking-tight">{t("landing.faq.title")}</h2>
           <div class="border-t">
             <For each={FAQ}>
@@ -236,7 +237,7 @@ export default function LandingPage() {
       </section>
 
       <section aria-labelledby="cta-title" class="bg-foreground py-14 text-background">
-        <div class="container mx-auto flex flex-wrap items-center justify-between gap-6 px-4">
+        <div ref={revealChildren} class="container mx-auto flex flex-wrap items-center justify-between gap-6 px-4">
           <div class="max-w-2xl">
             <h2 id="cta-title" class="text-3xl font-bold tracking-tight">{t("landing.cta.title")}</h2>
             <p class="mt-2">{t("landing.cta.description")}</p>
