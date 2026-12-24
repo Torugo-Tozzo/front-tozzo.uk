@@ -17,6 +17,7 @@
     "size": "node scripts/measure-initial.mjs",
     "test:e2e": "PLAYWRIGHT_BROWSERS_PATH=0 playwright test",
     "browser:install": "PLAYWRIGHT_BROWSERS_PATH=0 playwright install chromium",
+    "landing:shots": "PLAYWRIGHT_BROWSERS_PATH=0 playwright test -c playwright.landing.config.ts --fully-parallel",
     "browse": "playwright cli"
   },
   "dependencies": {

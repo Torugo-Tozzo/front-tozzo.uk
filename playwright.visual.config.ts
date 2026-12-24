@@ -43,6 +43,8 @@ export default defineConfig({
     timezoneId: 'America/Sao_Paulo',
     trace: 'retain-on-failure',
     screenshot: 'off',
+    // The landing hides sections until they enter view; a full-page capture needs them all.
+    contextOptions: { reducedMotion: 'reduce' },
   },
   projects: sizes.flatMap((size) =>
     themes.flatMap((theme) => {

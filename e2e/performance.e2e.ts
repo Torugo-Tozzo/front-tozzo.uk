@@ -6,7 +6,7 @@ test('landing keeps query infrastructure out until a data route is visited', asy
   const requested: string[] = []
   page.on('request', request => requested.push(request.url()))
   await page.goto('/')
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Gestão inteligente para')
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Pedidos, serviços e equipe no mesmo sistema')
   expect(requested.filter(url => /QueryLayout|@tanstack_solid-query/.test(url))).toEqual([])
   await page.getByRole('link', { name: 'Comece a usar' }).click()
   await expect(page.getByLabel('Email')).toBeVisible()
@@ -113,28 +113,14 @@ for (const action of ['tab', 'click', 'escape-tab'] as const) {
   })
 }
 
-test('landing starts only the visible hero photo before scrolling', async ({ page }) => {
+test('landing starts only the hero screenshot before scrolling', async ({ page }) => {
   await mockV1Api(page, { role: null })
   await page.setViewportSize({ width: 390, height: 844 })
   const requested = new Set<string>()
   page.on('request', request => { if (request.url().includes('/images/landing/')) requested.add(new URL(request.url()).pathname) })
   await page.goto('/')
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Gestão inteligente para')
-  await expect.poll(() => page.locator('img[src="/images/landing/01.jpg"]').evaluate(image => (image as HTMLImageElement).complete && (image as HTMLImageElement).naturalWidth > 0)).toBe(true)
-  expect([...requested]).toEqual(['/images/landing/01-960.webp'])
-  await page.getByRole('img', { name: 'Gestão de cozinha', exact: true }).scrollIntoViewIfNeeded()
-  await expect.poll(() => requested.has('/images/landing/02.jpg')).toBe(true)
-})
-
-test('landing serves a responsive WebP hero with the original JPEG fallback', async ({ page }) => {
-  await mockV1Api(page, { role: null })
-  await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/')
-  const hero = page.locator('img[src="/images/landing/01.jpg"]')
-  await expect(hero).toBeVisible()
-  await hero.evaluate(image => (image as HTMLImageElement).decode())
-  await expect.poll(() => hero.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
-  await expect.poll(() => hero.evaluate(image => (image as HTMLImageElement).currentSrc)).toMatch(/\/01-(960|1440)\.webp$/)
+  await expect.poll(() => [...requested]).toHaveLength(1)
+  expect([...requested][0]).toMatch(/hero-(light|dark)\.webp$/)
 })
 
 test('dashboard does not paint the footer before its lazy page is ready', async ({ page }) => {
@@ -163,6 +149,6 @@ test('public layout does not paint the footer before its lazy page is ready', as
   await started
   try { await expect(page.getByRole('contentinfo')).toHaveCount(0) }
   finally { release() }
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Gestão inteligente para')
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Pedidos, serviços e equipe no mesmo sistema')
   await expect(page.getByRole('contentinfo')).toBeAttached()
 })

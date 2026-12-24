@@ -95,7 +95,7 @@ describe('SettingsPage', () => {
     mockApi(({ path }) => (path === '/v1/establishment' ? json(200, view()) : undefined))
     renderSettings()
     await waitFor(() => expect(screen.getAllByText('Ilimitado').length).toBe(2))
-    expect(screen.getByText('Pago')).toBeInTheDocument()
+    expect(screen.getByText('Pro')).toBeInTheDocument()
     expect(screen.getByText('3')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Fazer upgrade' })).toBeNull()
   })
