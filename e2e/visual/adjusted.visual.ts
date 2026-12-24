@@ -75,13 +75,16 @@ const languageMenu = async (page: Page): Promise<RegionPair[]> => {
 }
 
 /** EMPLOYEE has the "Devices" link (the printing settings are there): the links under it moved down by one. */
-const withDevicesLink = async (page: Page, actualHeight: number): Promise<RegionPair[]> => {
+const withDevicesLink = async (page: Page, actualHeight: number, expectedHeight: number): Promise<RegionPair[]> => {
   const width = page.viewportSize()!.width
   const link = page.locator('aside').getByRole('link', { name: 'Dispositivos' })
-  if (!(await link.isVisible())) {
+  expect(actualHeight, 'the page has the height of the React one').toBe(expectedHeight)
+  // A phone has no sidebar: nothing moved.
+  if (!(await page.locator('aside').isVisible())) {
     const whole = { x: 0, y: 0, width, height: actualHeight }
     return [{ name: 'page', actual: same(whole), expected: same(whole) }]
   }
+  await expect(link).toBeVisible()
   const aside = await box(page, 'aside')
   const devices = (await link.boundingBox())!
   const settings = (await page.locator('aside').getByRole('link', { name: 'Configurações' }).boundingBox())!
@@ -89,9 +92,12 @@ const withDevicesLink = async (page: Page, actualHeight: number): Promise<Region
   const above = { x: 0, y: 0, width: right, height: Math.round(devices.y) }
   const beside = { x: right, y: 0, width: width - right, height: actualHeight }
   const moved = { x: aside.x, y: Math.round(settings.y), width: aside.width, height: Math.round(settings.height) }
+  const end = moved.y + moved.height + 2
+  const below = { x: 0, y: end, width: right, height: actualHeight - end }
   return [
     { name: 'sidebar-above-devices', actual: same(above), expected: same(above) },
     { name: 'settings-link', actual: moved, expected: { ...moved, y: Math.round(devices.y) } },
+    { name: 'sidebar-below-settings', actual: same(below), expected: same(below) },
     { name: 'beside-sidebar', actual: same(beside), expected: same(beside) },
   ]
 }
