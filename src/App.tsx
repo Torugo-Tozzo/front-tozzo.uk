@@ -43,6 +43,7 @@ const PlanSelectionPage = lazyPage(() => import('@/pages/PlanSelectionPage'))
 const PaymentSuccessPage = lazyPage(() => import('@/pages/PaymentSuccessPage'))
 const PrivacyPolicyPage = lazyPage(() => import('@/pages/PrivacyPolicyPage'))
 const TermsOfUsePage = lazyPage(() => import('@/pages/TermsOfUsePage'))
+const AccountDeletionPage = lazyPage(() => import('@/pages/AccountDeletionPage'))
 const NotFoundPage = lazyPage(() => import('@/pages/NotFoundPage'))
 
 // solid-sonner (with its CSS) stays out of the initial chunk (plan S2). It
@@ -101,6 +102,7 @@ export default function App() {
         <Route path="/" component={LandingPage} />
         <Route path="/privacidade" component={PrivacyPolicyPage} />
         <Route path="/termos" component={TermsOfUsePage} />
+        <Route path="/excluir-conta" component={AccountDeletionPage} />
         <Route component={QueryLayout}>
           <Route path="/login" component={LoginPage} />
           <Route path="/register" component={() => <LoginPage initialTab="register" />} />

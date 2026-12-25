@@ -35,6 +35,13 @@ for (const [path, heading] of [['/privacidade', 'Privacy Policy'], ['/termos', '
   await expect(page.getByText(/has not yet been reviewed by a lawyer/)).toBeVisible()
   await expect(page.getByRole('link', { name: 'Back to registration' })).toHaveAttribute('href', '/login')
 })
+test('public: /excluir-conta explains the deletion without signing in', async ({ page }) => {
+  await mockV1Api(page, { role: null })
+  await page.goto('/excluir-conta')
+  await expect(page.getByRole('heading', { level: 1, name: 'Delete your Tozzo account' })).toBeVisible()
+  await page.getByRole('link', { name: 'Sign in to delete my account' }).click()
+  await expect(page).toHaveURL(/\/login$/)
+})
 test('public: 404 returns to the landing', async ({ page }) => {
   await mockV1Api(page, { role: null })
   await page.goto('/does-not-exist')
@@ -106,7 +113,7 @@ test('billing: success signs out after three seconds without trusting session_id
   await expect(page).toHaveURL(/\/login$/)
   expect(mock.unknown).toEqual([])
 })
-for (const path of ['/', '/privacidade', '/termos', '/does-not-exist', '/plan', '/payment/success']) test(`accessibility: ${path} has no serious or critical violations`, async ({ page }) => {
+for (const path of ['/', '/privacidade', '/termos', '/excluir-conta', '/does-not-exist', '/plan', '/payment/success']) test(`accessibility: ${path} has no serious or critical violations`, async ({ page }) => {
   await mockV1Api(page, { role: path === '/plan' || path === '/payment/success' ? 'OWNER' : null, dataset: pending })
   // Keep the return page mounted while axe runs, even on a loaded CI worker.
   if (path === '/payment/success') await page.route('http://api.visual.test/v1/auth/logout', () => {})
